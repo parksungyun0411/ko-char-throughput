@@ -18,7 +18,8 @@ rm -rf "$DIR" && mkdir -p "$DIR/stage"
 git archive HEAD | tar x -C "$DIR/stage"
 git rev-parse HEAD > "$DIR/stage/BUNDLE_SHA"
 mkdir -p "$DIR/stage/data/prompts" && cp data/prompts/*.jsonl "$DIR/stage/data/prompts/"
-tar czf "$DIR/bundle.tgz" -C "$DIR/stage" . && rm -rf "$DIR/stage"
+# macOS 확장 속성(com.apple.provenance)을 빼야 리눅스 tar가 경고를 줄줄이 내지 않는다
+COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata -czf "$DIR/bundle.tgz" -C "$DIR/stage" . && rm -rf "$DIR/stage"
 cat > "$DIR/dataset-metadata.json" <<EOF
 {"title": "ko-char-throughput-bundle", "id": "$USER_ID/ko-char-throughput-bundle", "licenses": [{"name": "other"}]}
 EOF

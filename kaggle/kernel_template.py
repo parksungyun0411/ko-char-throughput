@@ -54,9 +54,8 @@ run_model() {  # run_model <모델 키> <GPU 목록> <포트> [kochar.bench 추�
     /tmp/vs/bin/python -m kochar.bench --base-url "http://localhost:$port/v1" --model-key "$key" \
       --served "$key" --out "$W/out/raw/$key.json" --tp "$tp" --gpu "Tesla T4" --dtype float16 \
       --server-args "--tensor-parallel-size $tp $SERVE_ARGS --gpu-memory-utilization 0.90 --seed 42" \
-      --deadline "$DEADLINE" "$@" > "$W/logs/bench_$key.log" 2>&1
-  local rc=$?
-  tail -n +1 "$W/logs/bench_$key.log" | grep -E "^\[|저장" | tail -60
+      --deadline "$DEADLINE" "$@" 2>&1 | tee "$W/logs/bench_$key.log" | grep --line-buffered -E "^\[|저장|준비 완료|Error|error"
+  local rc=${PIPESTATUS[0]}
   log "END $key rc=$rc $(( $(date +%s) - t0 ))s"
   return 0
 }

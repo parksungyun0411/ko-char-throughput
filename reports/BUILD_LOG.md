@@ -11,6 +11,7 @@
 
 | Kaggle 데이터셋 | 공개 | 내용 | 상태 |
 |---|---|---|---|
+| seongyunpark0411/ko-char-throughput-bundle | 비공개 | git HEAD 코드 + 프롬프트 풀(KLUE 지문·민원 질의응답에서 만든 글) | 사용 중. 측정이 끝나면 `yes \| kaggle datasets delete seongyunpark0411/ko-char-throughput-bundle` |
 
 ## 진행
 
