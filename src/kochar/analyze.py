@@ -134,6 +134,43 @@ def rank_flips(rows: dict[str, dict]) -> list[dict]:
     return flips
 
 
+def interference(cfg: dict) -> dict:
+    """같은 모델을 GPU 한 장 단독(solo)과 두 서버 동시(shared)로 잰 공통 측정점의 비율."""
+    solo = json.loads((ROOT / cfg["solo_raw"]).read_text(encoding="utf-8"))
+    shared = json.loads((ROOT / cfg["shared_raw"]).read_text(encoding="utf-8"))
+
+    def by_point(raw: dict) -> dict:
+        out: dict[tuple[str, int], list[dict]] = {}
+        for p in raw["points"]:
+            out.setdefault((p["profile"], p["concurrency"]), []).append(p["summary"])
+        return out
+
+    a, b = by_point(solo), by_point(shared)
+    rows = []
+    for key in sorted(set(a) & set(b)):
+        med = {
+            m: (
+                statistics.median(s[m] for s in a[key]),
+                statistics.median(s[m] for s in b[key]),
+            )
+            for m in ("output_tok_per_s", "ttft_p95_s")
+        }
+        rows.append(
+            {
+                "profile": key[0],
+                "concurrency": key[1],
+                "solo_repeats": len(a[key]),
+                "shared_repeats": len(b[key]),
+                "tok_per_s_solo": med["output_tok_per_s"][0],
+                "tok_per_s_shared": med["output_tok_per_s"][1],
+                "tok_per_s_ratio": med["output_tok_per_s"][1] / med["output_tok_per_s"][0],
+                "ttft_p95_solo": med["ttft_p95_s"][0],
+                "ttft_p95_shared": med["ttft_p95_s"][1],
+            }
+        )
+    return {"model": cfg["model"], "note": cfg.get("note", ""), "points": rows}
+
+
 def analyze() -> dict:
     runs = load_yaml("runs.yaml")
     ratios = json.loads(RATIOS.read_text(encoding="utf-8"))["models"]
@@ -209,7 +246,10 @@ def analyze() -> dict:
                         "flips": rank_flips(rows),
                     }
     result["rankings"] = flips
-    result["extra"] = runs.get("extra") or {}
+    result["checks"] = {}
+    inter = (runs.get("checks") or {}).get("interference")
+    if inter:
+        result["checks"]["interference"] = interference(inter)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"저장: {OUT.relative_to(ROOT)} (모델 {len(result['models'])}개)")

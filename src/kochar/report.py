@@ -47,8 +47,9 @@ def fmt_spread(s: dict, nd=1) -> str:
     if not s or s.get("median") is None:
         return "—"
     if s["n"] == 1:
-        return fmt(s["median"], nd)
-    return f"{fmt(s['median'], nd)} ({fmt(s['min'], nd)}~{fmt(s['max'], nd)})"
+        return f"{fmt(s['median'], nd)} (n=1)"
+    n = f", n={s['n']}" if s["n"] < 3 else ""
+    return f"{fmt(s['median'], nd)} ({fmt(s['min'], nd)}~{fmt(s['max'], nd)}{n})"
 
 
 def section_tokens(tok: dict) -> list[str]:
@@ -310,6 +311,30 @@ def section_observed(summary: dict) -> list[str]:
     return lines
 
 
+def section_checks(summary: dict) -> list[str]:
+    inter = summary.get("checks", {}).get("interference")
+    if not inter:
+        return []
+    lines = [
+        "",
+        "## 9. 측정 조건 점검: 두 서버 동시 실행의 간섭",
+        "",
+        f"{NAMES.get(inter['model'])}를 점검 커널에서 GPU 한 장 단독으로 잰 점(반복 1)과, 본 측정에서 다른 GPU에 "
+        "다른 모델 서버가 함께 돈 상태로 잰 점(반복 3의 중앙값)을 비교했다. CPU 4개를 두 서버가 나눠 쓴다. "
+        + inter["note"],
+        "",
+        "| 프로파일 | 동시성 | 단독 tokens/s | 동시 tokens/s | 동시/단독 | 단독 TTFT p95 | 동시 TTFT p95 |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for r in inter["points"]:
+        lines.append(
+            f"| {PROFILE_NAMES[r['profile']]} | {r['concurrency']} | {fmt(r['tok_per_s_solo'])} | "
+            f"{fmt(r['tok_per_s_shared'])} | {r['tok_per_s_ratio']:.2f} | {fmt(r['ttft_p95_solo'], 2)} | "
+            f"{fmt(r['ttft_p95_shared'], 2)} |"
+        )
+    return lines
+
+
 def render() -> str:
     tok = json.loads(TOK.read_text(encoding="utf-8"))
     budget = json.loads(BUDGET.read_text(encoding="utf-8"))
@@ -329,6 +354,7 @@ def render() -> str:
             + section_cost(summary)
             + section_server(summary, tok)
             + section_observed(summary)
+            + section_checks(summary)
         )
     models()  # 설정의 라이선스 검사
     return "\n".join(head + body) + "\n"
