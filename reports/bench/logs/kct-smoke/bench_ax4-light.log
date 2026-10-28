@@ -1,0 +1,8 @@
+vLLM 준비 완료: ax4-light (skt/A.X-4.0-Light), 249초
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+ModuleNotFoundError: No module named 'wrapt'
+[ax4-light] r1 rag c=1: n=4 err=0 wall 19.2s out 26.7 tok/s ttft p95 0.74s
+[ax4-light] r1 rag c=4: n=4 err=0 wall 7.8s out 65.6 tok/s ttft p95 3.01s
+[ax4-light] r1 summary c=1: n=4 err=0 wall 42.6s out 24.1 tok/s ttft p95 2.08s
+[ax4-light] r1 summary c=4: n=4 err=0 wall 18.5s out 55.5 tok/s ttft p95 7.65s
+저장: /kaggle/working/out/raw/ax4-light.json (4점, 건너뜀 0)

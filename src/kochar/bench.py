@@ -30,6 +30,12 @@ from kochar.config import model, profiles
 from kochar.data import read_jsonl
 from kochar.prompts import BUDGET, PROMPTS
 
+SAMPLE_TEXTS = 2
+SAMPLE_CHARS = 600
+# 예열 (집계 안 함): 프로파일마다 (요청 수, 동시성).
+# Triton attention 커널 JIT 컴파일을 측정 전에 끝내 둔다
+WARMUP = {"classify": (16, 16), "rag": (4, 4), "summary": (4, 4)}
+
 
 def percentile(values: list[float], q: float) -> float:
     """최근접 순위(nearest-rank) 분위수. q는 0~100."""
@@ -92,6 +98,7 @@ async def one_request(client: httpx.AsyncClient, url: str, body: dict, t_origin:
     text = "".join(pieces)
     st = char_stats(text)
     rec.update(
+        text=text,
         prompt_tokens=(usage or {}).get("prompt_tokens"),
         completion_tokens=(usage or {}).get("completion_tokens"),
         out_chars=st["chars"],
@@ -149,6 +156,10 @@ async def run_point(
             meta, body = bodies[i]
             rec = await one_request(client, url, body, t_origin)
             rec.update(prompt_idx=meta["idx"], input_chars=meta["input_chars"])
+            # 생성 텍스트는 점마다 처음 끝난 2건만 앞부분을 남긴다 (출력 내용 확인용)
+            text = rec.pop("text", None)
+            if text is not None and len(recs) < SAMPLE_TEXTS:
+                rec["out_text_sample"] = text[:SAMPLE_CHARS]
             recs.append(rec)
 
     await asyncio.gather(*(worker() for _ in range(concurrency)))
@@ -189,14 +200,14 @@ async def bench(args) -> dict:
 
     limits = httpx.Limits(max_connections=256, max_keepalive_connections=256)
     async with httpx.AsyncClient(timeout=httpx.Timeout(args.timeout), limits=limits) as client:
-        # 예열: 프로파일마다 2건 (집계 안 함)
         for name in names:
             mt = budget["profiles"][name]["max_tokens"]
+            n_warm, c_warm = WARMUP.get(name, (2, 2))
             warm = [
                 (p, payload(args.served, p["content"], mt, m.get("chat_template_kwargs")))
-                for p in take(name, 2)
+                for p in take(name, n_warm)
             ]
-            await run_point(client, url, warm, 2)
+            await run_point(client, url, warm, c_warm)
         for rep in range(1, args.repeats + 1):
             for name in names:
                 cfg = pcfg["profiles"][name]

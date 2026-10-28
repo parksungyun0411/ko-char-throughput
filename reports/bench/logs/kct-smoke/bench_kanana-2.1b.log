@@ -1,0 +1,10 @@
+vLLM 준비 완료: kanana-2.1b (kakaocorp/kanana-1.5-2.1b-instruct-2505), 169초
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+ModuleNotFoundError: No module named 'wrapt'
+[kanana-2.1b] r1 classify c=1: n=16 err=0 wall 2.6s out 36.4 tok/s ttft p95 0.07s
+[kanana-2.1b] r1 classify c=16: n=48 err=0 wall 2.7s out 105.5 tok/s ttft p95 0.77s
+[kanana-2.1b] r1 rag c=1: n=4 err=0 wall 24.4s out 29.7 tok/s ttft p95 1.33s
+[kanana-2.1b] r1 rag c=16: n=16 err=0 wall 42.9s out 67.5 tok/s ttft p95 21.83s
+[kanana-2.1b] r1 summary c=1: n=4 err=0 wall 68.7s out 21.1 tok/s ttft p95 4.90s
+[kanana-2.1b] r1 summary c=16: n=16 err=0 wall 167.8s out 34.6 tok/s ttft p95 152.51s
+저장: /kaggle/working/out/raw/kanana-2.1b.json (6점, 건너뜀 0)

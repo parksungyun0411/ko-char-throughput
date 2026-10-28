@@ -154,8 +154,14 @@ def test_bench_end_to_end(tmp_path, monkeypatch):
     p = res["points"][0]
     assert p["profile"] == "classify" and p["concurrency"] == 1 and p["max_tokens"] == 3
     assert len(p["requests"]) == 16  # max(1 × 3, 16)
-    # 같은 프로파일 안에서 프롬프트를 겹치지 않게 앞에서부터 돌려 쓴다 (예열 2건 다음부터)
-    assert p["requests"][0]["prompt_idx"] == 2
+    # 같은 프로파일 안에서 프롬프트를 겹치지 않게 앞에서부터 돌려 쓴다 (예열 다음부터)
+    n_warm = bench.WARMUP["classify"][0]
+    assert sorted(r["prompt_idx"] for r in p["requests"]) == list(range(n_warm, n_warm + 16))
+    # 생성 텍스트 표본은 점마다 2건만
+    samples = [r for r in p["requests"] if "out_text_sample" in r]
+    assert len(samples) == bench.SAMPLE_TEXTS
+    assert samples[0]["out_text_sample"] == fake_server.TOKEN * 3
+    assert all("text" not in r for r in p["requests"])
     assert json.loads(out.read_text())["points"][-1]["repeat"] == 2
 
 

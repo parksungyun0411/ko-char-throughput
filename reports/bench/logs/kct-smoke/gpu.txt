@@ -1,0 +1,3 @@
+index, name, driver_version, memory.total [MiB], power.limit [W], clocks.max.sm [MHz]
+0, Tesla T4, 580.178.04, 15360 MiB, 70.00 W, 1590 MHz
+1, Tesla T4, 580.178.04, 15360 MiB, 70.00 W, 1590 MHz
