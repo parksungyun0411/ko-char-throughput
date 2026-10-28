@@ -164,6 +164,152 @@ def section_throughput(summary: dict) -> list[str]:
     return lines
 
 
+def section_rankings(summary: dict) -> list[str]:
+    lines = [
+        "",
+        "## 4. tokens/s 순위와 글자/s 순위",
+        "",
+        "같은 구성(GPU 장수) 안에서만 비교한다. 뒤집힌 쌍은 tokens/s로는 앞서는데 글자/s로는 뒤지는 모델 쌍이다. "
+        "글자/s 차이가 10% 미만이거나 반복 3회의 범위가 겹치면 '차이 작음'으로 적었다.",
+        "",
+        "| 구성 | 프로파일 | 동시성 | tokens/s 순위 | 글자/s 순위 | 뒤집힌 쌍 (tokens/s 배수 → 글자/s 배수) |",
+        "|---|---|---:|---|---|---|",
+    ]
+    for key, r in summary["rankings"].items():
+        tp, prof, c = key.split("/")
+        flips = []
+        for f in r["flips"]:
+            note = " 차이 작음" if f["chars_gap_under_10pct"] or f["chars_ranges_overlap"] else ""
+            flips.append(
+                f"{NAMES.get(f['faster_in_tokens'])} > {NAMES.get(f['faster_in_chars'])} "
+                f"({f['tok_ratio']:.2f}배 → {1 / f['chars_ratio']:.2f}배){note}"
+            )
+        lines.append(
+            f"| T4×{tp[2:]} | {PROFILE_NAMES[prof]} | {c[1:]} | "
+            + " > ".join(NAMES.get(k, k) for k in r["by_tokens"])
+            + " | "
+            + " > ".join(NAMES.get(k, k) for k in r["by_chars"])
+            + " | "
+            + ("; ".join(flips) or "없음")
+            + " |"
+        )
+    return lines
+
+
+def section_capacity(summary: dict) -> list[str]:
+    pc = profiles()["profiles"]
+    slas = summary["sla_ttft_s"]
+    lines = [
+        "",
+        "## 5. p95 TTFT 기준 동시 사용자 수용량",
+        "",
+        "측정한 동시성 중 반복 3회 모두 p95 TTFT가 기준보다 작은 가장 큰 값이다(측정점 사이는 보간하지 않음). "
+        "괄호는 GPU 한 장당 값이다. 0은 동시성 1에서도 기준을 넘었다는 뜻이다. "
+        "생각 시간 없이 계속 요청하는 클라이언트 기준이라 실제 사용자 수보다 보수적이다.",
+        "",
+        "| 모델 | 구성 | "
+        + " | ".join(f"{PROFILE_NAMES[p]} < {sla:g}초" for p in pc for sla in slas)
+        + " |",
+        "|---|---|" + "---:|" * (len(pc) * len(slas)),
+    ]
+    for key, e in summary["models"].items():
+        cells = []
+        for p in pc:
+            for sla in slas:
+                v = e["capacity"].get(p, {}).get(str(float(sla)))
+                if v is None:
+                    cells.append("—")
+                elif e["tp"] > 1:
+                    cells.append(f"{v} ({v / e['tp']:g})")
+                else:
+                    cells.append(str(v))
+        lines.append(f"| {NAMES.get(key, key)} | T4×{e['tp']} | " + " | ".join(cells) + " |")
+    return lines
+
+
+def section_cost(summary: dict) -> list[str]:
+    pc = profiles()["profiles"]
+    price = summary["price"]
+    lines = [
+        "",
+        "## 6. 출력 100만 자당 GPU 시간과 가정 비용",
+        "",
+        "동시성 64(가장 높은 부하)에서 잰 글자/s로 계산했다. GPU 시간 = GPU 장수 × 10⁶ / (글자/s × 3600). "
+        f"달러는 가정 단가 ${price['assumed_usd_per_gpu_hour']}/GPU·시간을 곱한 값이고 측정값이 아니다. "
+        f"단가 출처: {price['source_url']} ({price['read_on']} 조회, {price['what'].split('.')[0]}). "
+        "Kaggle 무료 T4에서 쟀으므로 실제로 낸 돈은 없다.",
+        "",
+        "| 모델 | 구성 | "
+        + " | ".join(f"{PROFILE_NAMES[p]} GPU 시간" for p in pc)
+        + " | "
+        + " | ".join(f"{PROFILE_NAMES[p]} $ (가정)" for p in pc)
+        + " |",
+        "|---|---|" + "---:|" * (2 * len(pc)),
+    ]
+    rows = []
+    for key, e in summary["models"].items():
+        gh, usd = [], []
+        for p in pc:
+            top = str(max(pc[p]["concurrency"]))
+            c = e["cost"].get(p, {}).get(top)
+            gh.append(fmt(c["gpu_hours_per_1m_chars"], 2) if c else "—")
+            usd.append(fmt(c["usd_per_1m_chars_assumed"], 2) if c else "—")
+        rows.append(f"| {NAMES.get(key, key)} | T4×{e['tp']} | " + " | ".join(gh + usd) + " |")
+    return lines + rows
+
+
+def section_server(summary: dict, tok: dict) -> list[str]:
+    lines = [
+        "",
+        "## 7. KV 캐시가 담는 글자",
+        "",
+        "vLLM이 기동하며 기록한 KV 캐시 토큰 수(`--gpu-memory-utilization 0.90`, fp16)를 뉴스·위키 지문 비율로 글자로 바꿨다.",
+        "",
+        "| 모델 | 구성 | KV 캐시 토큰 | KV 캐시 글자 (지문 기준) | 8,192토큰 요청 동시 수용 |",
+        "|---|---|---:|---:|---:|",
+    ]
+    for key, e in summary["models"].items():
+        sv = e["server"]
+        lines.append(
+            f"| {NAMES.get(key, key)} | T4×{e['tp']} | {fmt(sv.get('kv_cache_tokens'), 0)} | "
+            f"{fmt(sv.get('kv_cache_chars_klue'), 0)} | {fmt(sv.get('max_concurrency'), 2)} |"
+        )
+    return lines
+
+
+def section_observed(summary: dict) -> list[str]:
+    pc = profiles()["profiles"]
+    lines = [
+        "",
+        "## 8. 실제 생성 텍스트의 글자/토큰 (참고)",
+        "",
+        "출력 길이를 `ignore_eos`로 고정했으므로 모델이 답을 끝낸 뒤 이어 쓴 부분까지 들어간다. "
+        "그래서 주 지표(기준 환산)가 아니라 참고값이다. 한글 비율은 생성 글자 중 완성형 한글 음절의 비율이다.",
+        "",
+        "| 모델 | 기준 (민원 답변) 글자/토큰 | "
+        + " | ".join(f"{PROFILE_NAMES[p]} 관측 글자/토큰 · 한글 비율" for p in pc)
+        + " |",
+        "|---|---:|" + "---:|" * len(pc),
+    ]
+    for key, e in summary["models"].items():
+        cells = []
+        for p in pc:
+            pts = e["profiles"].get(p, {})
+            if not pts:
+                cells.append("—")
+                continue
+            vals = [v for v in pts.values() if v["observed_chars_per_token"]]
+            cpt = sum(v["observed_chars_per_token"] for v in vals) / len(vals)
+            hs = sum(v["observed_hangul_share"] for v in vals) / len(vals)
+            cells.append(f"{cpt:.2f} · {hs:.2f}")
+        lines.append(
+            f"| {NAMES.get(key, key)} | {1000 / e['output_tokens_per_1000']:.2f} | "
+            + " | ".join(cells)
+            + " |"
+        )
+    return lines
+
+
 def render() -> str:
     tok = json.loads(TOK.read_text(encoding="utf-8"))
     budget = json.loads(BUDGET.read_text(encoding="utf-8"))
@@ -176,6 +322,14 @@ def render() -> str:
         "",
     ]
     body = section_tokens(tok) + section_budget(tok, budget) + section_throughput(summary)
+    if summary:
+        body += (
+            section_rankings(summary)
+            + section_capacity(summary)
+            + section_cost(summary)
+            + section_server(summary, tok)
+            + section_observed(summary)
+        )
     models()  # 설정의 라이선스 검사
     return "\n".join(head + body) + "\n"
 
