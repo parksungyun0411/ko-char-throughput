@@ -1,0 +1,35 @@
+# 부하 프로파일 3종. 길이는 토큰이 아니라 글자(NFC, 공백 포함)로 정한다.
+# 입력: 사용자 메시지 본문이 정확히 input_chars 글자가 되도록 자른다(채팅 템플릿 토큰은 모델마다 따로 붙는다).
+# 출력: 모델마다 max_tokens = round(output_chars × 그 모델의 1,000자당 토큰 / 1000)으로 정하고
+#       ignore_eos로 끝까지 생성시킨다. 1,000자당 토큰은 output_ratio_source 텍스트에서 잰 값이다.
+output_ratio_source: [minwon, answer]
+repeats: 3
+# p95 TTFT 기준 (초). 계획서의 SLA는 1초이고, T4에서 1초를 못 넘는 프로파일이 있어 3·10초도 같이 계산한다
+sla_ttft_s: [1.0, 3.0, 10.0]
+
+profiles:
+  classify:
+    input_chars: 300
+    output_chars: 10
+    source: minwon
+    pool: 1500
+    concurrency: [1, 2, 4, 8, 16, 32, 64]
+    # 동시성 c에서 보내는 요청 수 = max(c × requests_per_client, min_requests)
+    requests_per_client: 3
+    min_requests: 16
+  rag:
+    input_chars: 3000
+    output_chars: 300
+    source: klue
+    pool: 300
+    concurrency: [1, 4, 16, 64]
+    requests_per_client: 1
+    min_requests: 4
+  summary:
+    input_chars: 6000
+    output_chars: 600
+    source: klue
+    pool: 300
+    concurrency: [1, 4, 16, 64]
+    requests_per_client: 1
+    min_requests: 4

@@ -1,0 +1,10 @@
+# $/100만 자 계산에 쓰는 가정 단가. 측정은 Kaggle 무료 T4에서 했고, 이 값은 측정값이 아니다.
+# 가격에 묶이지 않는 값은 "GPU 시간/100만 자"로 따로 낸다. 다른 단가는 그 값에 곱하면 된다.
+assumed_usd_per_gpu_hour: 0.526
+source_url: https://instances.vantage.sh/aws/ec2/g4dn.xlarge
+read_on: "2026-10-28"
+what: >-
+  AWS EC2 g4dn.xlarge(NVIDIA T4 1장, vCPU 4, 메모리 16GiB) 온디맨드 Linux 시간당 요금,
+  US East (N. Virginia). 요금 집계 사이트 vantage.sh가 표시한 값을 읽었다(AWS 공식 요금 페이지는
+  스크립트로 그려져 내려받은 본문에 값이 없었다). 인스턴스 요금이라 CPU·메모리가 포함된다.
+  T4 두 장(TP=2) 구성은 이 단가의 2배로 계산한다.

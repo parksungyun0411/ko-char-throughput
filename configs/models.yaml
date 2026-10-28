@@ -1,0 +1,58 @@
+# 측정 모델. 라이선스는 모델 카드의 license 메타데이터로, 리비전은 확인 당시 main 커밋으로 고정했다.
+# params_b는 safetensors 메타데이터의 전체 파라미터 수(10억 단위).
+# tp는 Kaggle T4(15GB) 기준 텐서 병렬 수다. 7~8B fp16은 가중치만 14.5~16GB라 T4 한 장에 들어가지 않아 두 장에 나눈다.
+verified_on: "2026-10-28"
+allowed_licenses: [apache-2.0, mit]
+
+models:
+  qwen3-4b:
+    hf_id: Qwen/Qwen3-4B
+    revision: 1cfa9a7208912126459214e8b04321603b3df60c
+    license: apache-2.0
+    architecture: Qwen3ForCausalLM
+    params_b: 4.02
+    tp: 1
+    # 사고(thinking) 블록 없이 답하게 한다. 다른 모델의 채팅 템플릿은 이 인자를 쓰지 않는다
+    chat_template_kwargs: {enable_thinking: false}
+  kanana-2.1b:
+    hf_id: kakaocorp/kanana-1.5-2.1b-instruct-2505
+    revision: 7df4bc35ccd610e451809d7106e1c3cf82bfd44c
+    license: apache-2.0
+    architecture: LlamaForCausalLM
+    params_b: 2.32
+    tp: 1
+  midm-mini:
+    hf_id: K-intelligence/Midm-2.0-Mini-Instruct
+    revision: 383eb221c52a32278f1985257b264ade8d982e60
+    license: mit
+    architecture: LlamaForCausalLM
+    params_b: 2.31
+    tp: 1
+  kanana-8b:
+    hf_id: kakaocorp/kanana-1.5-8b-instruct-2505
+    revision: c963a5f4f6496c749f94064a20b33028b0db9f19
+    license: apache-2.0
+    architecture: LlamaForCausalLM
+    params_b: 8.03
+    tp: 2
+  ax4-light:
+    hf_id: skt/A.X-4.0-Light
+    revision: ba21c20ea1b31ded1ec3e2fb432335077dc4be98
+    license: apache-2.0
+    architecture: Qwen2ForCausalLM
+    params_b: 7.26
+    tp: 2
+
+# 토크나이저만 비교하는 참고 모델 (서빙하지 않음)
+tokenizer_only:
+  qwen3-4b-2507:
+    hf_id: Qwen/Qwen3-4B-Instruct-2507
+    revision: cdbee75f17c01a7cc42f958dc650907174af0554
+    license: apache-2.0
+    note: Qwen3-4B와 토크나이저가 같은지 확인용
+
+excluded:
+  exaone-4.0-1.2b:
+    hf_id: LGAI-EXAONE/EXAONE-4.0-1.2B
+    license: "other (EXAONE AI Model License Agreement 1.2 - NC)"
+    reason: 비상업 라이선스

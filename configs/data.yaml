@@ -1,0 +1,33 @@
+# 텍스트 3종. 원문은 저장소에 넣지 않고 `make data`로 받는다. 받은 파일은 sha256으로 확인한다.
+# 확인일 2026-10-28.
+seed: 0
+
+sources:
+  minwon:
+    name: 국민권익위원회 민원정책 질의응답
+    url: https://www.data.go.kr/data/15074671/openapi.do
+    license: "공공데이터포털 이용허락범위 제한 없음"
+    # 공공데이터포털 API로 받은 질의응답을 minwon-rag 수집기(같은 저장소 소유자)가 정규화한 파일을 쓴다.
+    # 인증키가 필요한 API라 여기서는 받지 않는다. 경로는 MINWON_CORPUS로 바꿀 수 있다
+    corpus: ../minwon-rag/data/processed/corpus.jsonl
+    sample: 2000
+    min_question_chars: 10
+    min_answer_chars: 50
+  klue:
+    name: KLUE MRC 검증 분할 (뉴스·위키 지문)
+    url: https://huggingface.co/datasets/klue/klue
+    license: CC-BY-SA-4.0
+    file: https://huggingface.co/datasets/klue/klue/resolve/349481ec73fff722f88e0453ca05c77a447d967c/mrc/validation-00000-of-00001.parquet
+    local: data/raw/klue_mrc_validation.parquet
+    sha256: f576c924f471702a6fa3369d314bea2e47545c56736f371a2adb90ed15913738
+  chat:
+    name: songys/Chatbot_data (일상 대화 질문·답변)
+    url: https://github.com/songys/Chatbot_data
+    license: MIT
+    file: https://raw.githubusercontent.com/songys/Chatbot_data/4cf20d13fc46f5037fd1c531cd566e2dd9f72974/ChatbotData.csv
+    local: data/raw/ChatbotData.csv
+    sha256: 287eb129695b577321c80ad397bb3c2279164d4ca577874d129fd3db5b30afe2
+
+# 처음 계획한 서울시 다산콜센터 FAQ(data.go.kr 15119373, 공공누리 1유형, 100행)는
+# 파일 내려받기가 없고 서울 열린데이터광장 OpenAPI(SearchDetailsFAQService)로만 제공된다.
+# 개인 인증키가 있어야 100건을 받을 수 있어(샘플 키는 한 번에 5건) 같은 민원 질의응답 성격의 위 자료로 바꿨다.

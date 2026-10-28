@@ -1,0 +1,450 @@
+{
+ "char_unit": "NFC 정규화 뒤 공백·줄바꿈 포함 문자 수",
+ "probe": "서울시 민원 처리 기간은 보통 얼마나 걸리나요?",
+ "models": {
+  "qwen3-4b": {
+   "hf_id": "Qwen/Qwen3-4B",
+   "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+   "vocab_size": 151669,
+   "fingerprint": "8f5622a7f0b5b430",
+   "max_position_embeddings": 40960,
+   "template": {
+    "with_template": 30,
+    "body": 18,
+    "overhead": 12
+   },
+   "texts": {
+    "minwon": {
+     "question": {
+      "docs": 2000,
+      "chars": 117068,
+      "tokens": 81148,
+      "tokens_per_1000": 693.1697816653569,
+      "per_doc_p10": 611.1111111111111,
+      "per_doc_p50": 698.4126984126984,
+      "per_doc_p90": 793.1034482758621
+     },
+     "answer": {
+      "docs": 2000,
+      "chars": 893182,
+      "tokens": 597393,
+      "tokens_per_1000": 668.8368104148987,
+      "per_doc_p10": 607.8557630392788,
+      "per_doc_p50": 670.1902748414376,
+      "per_doc_p90": 734.375
+     }
+    },
+    "klue": {
+     "context": {
+      "docs": 2000,
+      "chars": 2041587,
+      "tokens": 1492967,
+      "tokens_per_1000": 731.2776776106039,
+      "per_doc_p10": 682.9652996845426,
+      "per_doc_p50": 733.2155477031802,
+      "per_doc_p90": 778.5910338517841
+     },
+     "question": {
+      "docs": 2000,
+      "chars": 58263,
+      "tokens": 43429,
+      "tokens_per_1000": 745.395877314934,
+      "per_doc_p10": 633.3333333333334,
+      "per_doc_p50": 741.9354838709677,
+      "per_doc_p90": 852.9411764705883
+     }
+    },
+    "chat": {
+     "question": {
+      "docs": 11823,
+      "chars": 152269,
+      "tokens": 117670,
+      "tokens_per_1000": 772.7771246937984,
+      "per_doc_p10": 590.9090909090909,
+      "per_doc_p50": 714.2857142857143,
+      "per_doc_p90": 850.0
+     },
+     "answer": {
+      "docs": 11823,
+      "chars": 177524,
+      "tokens": 130666,
+      "tokens_per_1000": 736.046957031162,
+      "per_doc_p10": 571.4285714285714,
+      "per_doc_p50": 681.8181818181819,
+      "per_doc_p90": 809.5238095238095
+     }
+    }
+   }
+  },
+  "kanana-2.1b": {
+   "hf_id": "kakaocorp/kanana-1.5-2.1b-instruct-2505",
+   "revision": "7df4bc35ccd610e451809d7106e1c3cf82bfd44c",
+   "vocab_size": 128259,
+   "fingerprint": "90d443777a3ba0c7",
+   "max_position_embeddings": 32768,
+   "template": {
+    "with_template": 30,
+    "body": 15,
+    "overhead": 15
+   },
+   "texts": {
+    "minwon": {
+     "question": {
+      "docs": 2000,
+      "chars": 117068,
+      "tokens": 73278,
+      "tokens_per_1000": 625.9438958554002,
+      "per_doc_p10": 547.6190476190476,
+      "per_doc_p50": 625.0,
+      "per_doc_p90": 714.2857142857143
+     },
+     "answer": {
+      "docs": 2000,
+      "chars": 893182,
+      "tokens": 539996,
+      "tokens_per_1000": 604.5755512314399,
+      "per_doc_p10": 550.5050505050505,
+      "per_doc_p50": 605.7328285559762,
+      "per_doc_p90": 663.3165829145729
+     }
+    },
+    "klue": {
+     "context": {
+      "docs": 2000,
+      "chars": 2041587,
+      "tokens": 1322309,
+      "tokens_per_1000": 647.6868240246436,
+      "per_doc_p10": 610.2941176470588,
+      "per_doc_p50": 648.6068111455108,
+      "per_doc_p90": 684.7935548841893
+     },
+     "question": {
+      "docs": 2000,
+      "chars": 58263,
+      "tokens": 38627,
+      "tokens_per_1000": 662.976503098021,
+      "per_doc_p10": 575.0,
+      "per_doc_p50": 657.1428571428571,
+      "per_doc_p90": 757.5757575757576
+     }
+    },
+    "chat": {
+     "question": {
+      "docs": 11823,
+      "chars": 152269,
+      "tokens": 108736,
+      "tokens_per_1000": 714.104643755459,
+      "per_doc_p10": 541.6666666666666,
+      "per_doc_p50": 650.0,
+      "per_doc_p90": 769.2307692307693
+     },
+     "answer": {
+      "docs": 11823,
+      "chars": 177524,
+      "tokens": 123213,
+      "tokens_per_1000": 694.06390121899,
+      "per_doc_p10": 545.4545454545455,
+      "per_doc_p50": 636.3636363636364,
+      "per_doc_p90": 750.0
+     }
+    }
+   }
+  },
+  "midm-mini": {
+   "hf_id": "K-intelligence/Midm-2.0-Mini-Instruct",
+   "revision": "383eb221c52a32278f1985257b264ade8d982e60",
+   "vocab_size": 131384,
+   "fingerprint": "f218c8f74e44f0b1",
+   "max_position_embeddings": 32768,
+   "template": {
+    "with_template": 515,
+    "body": 10,
+    "overhead": 505
+   },
+   "texts": {
+    "minwon": {
+     "question": {
+      "docs": 2000,
+      "chars": 117068,
+      "tokens": 49912,
+      "tokens_per_1000": 426.3504971469573,
+      "per_doc_p10": 366.6666666666667,
+      "per_doc_p50": 419.35483870967744,
+      "per_doc_p90": 483.8709677419355
+     },
+     "answer": {
+      "docs": 2000,
+      "chars": 893182,
+      "tokens": 388469,
+      "tokens_per_1000": 434.9270361471682,
+      "per_doc_p10": 387.32394366197184,
+      "per_doc_p50": 430.0341296928328,
+      "per_doc_p90": 483.9779005524862
+     }
+    },
+    "klue": {
+     "context": {
+      "docs": 2000,
+      "chars": 2041587,
+      "tokens": 916862,
+      "tokens_per_1000": 449.09278909005593,
+      "per_doc_p10": 414.84375,
+      "per_doc_p50": 447.4034620505992,
+      "per_doc_p90": 487.9406307977737
+     },
+     "question": {
+      "docs": 2000,
+      "chars": 58263,
+      "tokens": 27707,
+      "tokens_per_1000": 475.55052091378747,
+      "per_doc_p10": 409.09090909090907,
+      "per_doc_p50": 468.75,
+      "per_doc_p90": 550.0
+     }
+    },
+    "chat": {
+     "question": {
+      "docs": 11823,
+      "chars": 152269,
+      "tokens": 73947,
+      "tokens_per_1000": 485.6339767122658,
+      "per_doc_p10": 380.95238095238096,
+      "per_doc_p50": 451.61290322580646,
+      "per_doc_p90": 545.4545454545455
+     },
+     "answer": {
+      "docs": 11823,
+      "chars": 177524,
+      "tokens": 83478,
+      "tokens_per_1000": 470.23501047745657,
+      "per_doc_p10": 370.3703703703704,
+      "per_doc_p50": 428.57142857142856,
+      "per_doc_p90": 500.0
+     }
+    }
+   }
+  },
+  "kanana-8b": {
+   "hf_id": "kakaocorp/kanana-1.5-8b-instruct-2505",
+   "revision": "c963a5f4f6496c749f94064a20b33028b0db9f19",
+   "vocab_size": 128259,
+   "fingerprint": "90d443777a3ba0c7",
+   "max_position_embeddings": 32768,
+   "template": {
+    "with_template": 30,
+    "body": 15,
+    "overhead": 15
+   },
+   "texts": {
+    "minwon": {
+     "question": {
+      "docs": 2000,
+      "chars": 117068,
+      "tokens": 73278,
+      "tokens_per_1000": 625.9438958554002,
+      "per_doc_p10": 547.6190476190476,
+      "per_doc_p50": 625.0,
+      "per_doc_p90": 714.2857142857143
+     },
+     "answer": {
+      "docs": 2000,
+      "chars": 893182,
+      "tokens": 539996,
+      "tokens_per_1000": 604.5755512314399,
+      "per_doc_p10": 550.5050505050505,
+      "per_doc_p50": 605.7328285559762,
+      "per_doc_p90": 663.3165829145729
+     }
+    },
+    "klue": {
+     "context": {
+      "docs": 2000,
+      "chars": 2041587,
+      "tokens": 1322309,
+      "tokens_per_1000": 647.6868240246436,
+      "per_doc_p10": 610.2941176470588,
+      "per_doc_p50": 648.6068111455108,
+      "per_doc_p90": 684.7935548841893
+     },
+     "question": {
+      "docs": 2000,
+      "chars": 58263,
+      "tokens": 38627,
+      "tokens_per_1000": 662.976503098021,
+      "per_doc_p10": 575.0,
+      "per_doc_p50": 657.1428571428571,
+      "per_doc_p90": 757.5757575757576
+     }
+    },
+    "chat": {
+     "question": {
+      "docs": 11823,
+      "chars": 152269,
+      "tokens": 108736,
+      "tokens_per_1000": 714.104643755459,
+      "per_doc_p10": 541.6666666666666,
+      "per_doc_p50": 650.0,
+      "per_doc_p90": 769.2307692307693
+     },
+     "answer": {
+      "docs": 11823,
+      "chars": 177524,
+      "tokens": 123213,
+      "tokens_per_1000": 694.06390121899,
+      "per_doc_p10": 545.4545454545455,
+      "per_doc_p50": 636.3636363636364,
+      "per_doc_p90": 750.0
+     }
+    }
+   }
+  },
+  "ax4-light": {
+   "hf_id": "skt/A.X-4.0-Light",
+   "revision": "ba21c20ea1b31ded1ec3e2fb432335077dc4be98",
+   "vocab_size": 102400,
+   "fingerprint": "2c27212a25bcddc9",
+   "max_position_embeddings": 16384,
+   "template": {
+    "with_template": 14,
+    "body": 9,
+    "overhead": 5
+   },
+   "texts": {
+    "minwon": {
+     "question": {
+      "docs": 2000,
+      "chars": 117068,
+      "tokens": 47141,
+      "tokens_per_1000": 402.680493388458,
+      "per_doc_p10": 333.3333333333333,
+      "per_doc_p50": 389.8305084745763,
+      "per_doc_p90": 464.2857142857143
+     },
+     "answer": {
+      "docs": 2000,
+      "chars": 893182,
+      "tokens": 382010,
+      "tokens_per_1000": 427.6955872375395,
+      "per_doc_p10": 363.7400228050171,
+      "per_doc_p50": 419.2439862542955,
+      "per_doc_p90": 495.03722084367246
+     }
+    },
+    "klue": {
+     "context": {
+      "docs": 2000,
+      "chars": 2041587,
+      "tokens": 871313,
+      "tokens_per_1000": 426.7822042362143,
+      "per_doc_p10": 385.29411764705884,
+      "per_doc_p50": 424.6137453383058,
+      "per_doc_p90": 473.6842105263158
+     },
+     "question": {
+      "docs": 2000,
+      "chars": 58263,
+      "tokens": 24367,
+      "tokens_per_1000": 418.22425896366474,
+      "per_doc_p10": 342.85714285714283,
+      "per_doc_p50": 408.16326530612247,
+      "per_doc_p90": 500.0
+     }
+    },
+    "chat": {
+     "question": {
+      "docs": 11823,
+      "chars": 152269,
+      "tokens": 64635,
+      "tokens_per_1000": 424.47904694980593,
+      "per_doc_p10": 320.0,
+      "per_doc_p50": 388.8888888888889,
+      "per_doc_p90": 476.1904761904762
+     },
+     "answer": {
+      "docs": 11823,
+      "chars": 177524,
+      "tokens": 72015,
+      "tokens_per_1000": 405.66345958856266,
+      "per_doc_p10": 318.1818181818182,
+      "per_doc_p50": 370.3703703703704,
+      "per_doc_p90": 428.57142857142856
+     }
+    }
+   }
+  },
+  "qwen3-4b-2507": {
+   "hf_id": "Qwen/Qwen3-4B-Instruct-2507",
+   "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+   "vocab_size": 151669,
+   "fingerprint": "8f5622a7f0b5b430",
+   "max_position_embeddings": 262144,
+   "template": {
+    "with_template": 26,
+    "body": 18,
+    "overhead": 8
+   },
+   "texts": {
+    "minwon": {
+     "question": {
+      "docs": 2000,
+      "chars": 117068,
+      "tokens": 81148,
+      "tokens_per_1000": 693.1697816653569,
+      "per_doc_p10": 611.1111111111111,
+      "per_doc_p50": 698.4126984126984,
+      "per_doc_p90": 793.1034482758621
+     },
+     "answer": {
+      "docs": 2000,
+      "chars": 893182,
+      "tokens": 597393,
+      "tokens_per_1000": 668.8368104148987,
+      "per_doc_p10": 607.8557630392788,
+      "per_doc_p50": 670.1902748414376,
+      "per_doc_p90": 734.375
+     }
+    },
+    "klue": {
+     "context": {
+      "docs": 2000,
+      "chars": 2041587,
+      "tokens": 1492967,
+      "tokens_per_1000": 731.2776776106039,
+      "per_doc_p10": 682.9652996845426,
+      "per_doc_p50": 733.2155477031802,
+      "per_doc_p90": 778.5910338517841
+     },
+     "question": {
+      "docs": 2000,
+      "chars": 58263,
+      "tokens": 43429,
+      "tokens_per_1000": 745.395877314934,
+      "per_doc_p10": 633.3333333333334,
+      "per_doc_p50": 741.9354838709677,
+      "per_doc_p90": 852.9411764705883
+     }
+    },
+    "chat": {
+     "question": {
+      "docs": 11823,
+      "chars": 152269,
+      "tokens": 117670,
+      "tokens_per_1000": 772.7771246937984,
+      "per_doc_p10": 590.9090909090909,
+      "per_doc_p50": 714.2857142857143,
+      "per_doc_p90": 850.0
+     },
+     "answer": {
+      "docs": 11823,
+      "chars": 177524,
+      "tokens": 130666,
+      "tokens_per_1000": 736.046957031162,
+      "per_doc_p10": 571.4285714285714,
+      "per_doc_p50": 681.8181818181819,
+      "per_doc_p90": 809.5238095238095
+     }
+    }
+   }
+  }
+ }
+}

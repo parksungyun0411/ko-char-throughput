@@ -1,0 +1,150 @@
+{
+ "output_ratio_source": "minwon/answer",
+ "models": {
+  "qwen3-4b": {
+   "output_tokens_per_1000": 668.8368104148987,
+   "profiles": {
+    "classify": {
+     "input_chars": 300,
+     "prompt_tokens_mean": 218.0,
+     "prompt_tokens_min": 145,
+     "prompt_tokens_max": 264,
+     "output_chars": 10,
+     "max_tokens": 7
+    },
+    "rag": {
+     "input_chars": 3000,
+     "prompt_tokens_mean": 2202.705,
+     "prompt_tokens_min": 1934,
+     "prompt_tokens_max": 2326,
+     "output_chars": 300,
+     "max_tokens": 201
+    },
+    "summary": {
+     "input_chars": 6000,
+     "prompt_tokens_mean": 4402.28,
+     "prompt_tokens_min": 4131,
+     "prompt_tokens_max": 4672,
+     "output_chars": 600,
+     "max_tokens": 401
+    }
+   }
+  },
+  "kanana-2.1b": {
+   "output_tokens_per_1000": 604.5755512314399,
+   "profiles": {
+    "classify": {
+     "input_chars": 300,
+     "prompt_tokens_mean": 198.665,
+     "prompt_tokens_min": 128,
+     "prompt_tokens_max": 236,
+     "output_chars": 10,
+     "max_tokens": 6
+    },
+    "rag": {
+     "input_chars": 3000,
+     "prompt_tokens_mean": 1958.815,
+     "prompt_tokens_min": 1750,
+     "prompt_tokens_max": 2086,
+     "output_chars": 300,
+     "max_tokens": 181
+    },
+    "summary": {
+     "input_chars": 6000,
+     "prompt_tokens_mean": 3905.44,
+     "prompt_tokens_min": 3682,
+     "prompt_tokens_max": 4087,
+     "output_chars": 600,
+     "max_tokens": 363
+    }
+   }
+  },
+  "midm-mini": {
+   "output_tokens_per_1000": 434.9270361471682,
+   "profiles": {
+    "classify": {
+     "input_chars": 300,
+     "prompt_tokens_mean": 636.32,
+     "prompt_tokens_min": 586,
+     "prompt_tokens_max": 672,
+     "output_chars": 10,
+     "max_tokens": 4
+    },
+    "rag": {
+     "input_chars": 3000,
+     "prompt_tokens_mean": 1862.54,
+     "prompt_tokens_min": 1730,
+     "prompt_tokens_max": 1966,
+     "output_chars": 300,
+     "max_tokens": 130
+    },
+    "summary": {
+     "input_chars": 6000,
+     "prompt_tokens_mean": 3211.665,
+     "prompt_tokens_min": 3010,
+     "prompt_tokens_max": 3436,
+     "output_chars": 600,
+     "max_tokens": 261
+    }
+   }
+  },
+  "kanana-8b": {
+   "output_tokens_per_1000": 604.5755512314399,
+   "profiles": {
+    "classify": {
+     "input_chars": 300,
+     "prompt_tokens_mean": 198.665,
+     "prompt_tokens_min": 128,
+     "prompt_tokens_max": 236,
+     "output_chars": 10,
+     "max_tokens": 6
+    },
+    "rag": {
+     "input_chars": 3000,
+     "prompt_tokens_mean": 1958.815,
+     "prompt_tokens_min": 1750,
+     "prompt_tokens_max": 2086,
+     "output_chars": 300,
+     "max_tokens": 181
+    },
+    "summary": {
+     "input_chars": 6000,
+     "prompt_tokens_mean": 3905.44,
+     "prompt_tokens_min": 3682,
+     "prompt_tokens_max": 4087,
+     "output_chars": 600,
+     "max_tokens": 363
+    }
+   }
+  },
+  "ax4-light": {
+   "output_tokens_per_1000": 427.6955872375395,
+   "profiles": {
+    "classify": {
+     "input_chars": 300,
+     "prompt_tokens_mean": 134.925,
+     "prompt_tokens_min": 87,
+     "prompt_tokens_max": 193,
+     "output_chars": 10,
+     "max_tokens": 4
+    },
+    "rag": {
+     "input_chars": 3000,
+     "prompt_tokens_mean": 1311.845,
+     "prompt_tokens_min": 1129,
+     "prompt_tokens_max": 1503,
+     "output_chars": 300,
+     "max_tokens": 128
+    },
+    "summary": {
+     "input_chars": 6000,
+     "prompt_tokens_mean": 2593.975,
+     "prompt_tokens_min": 2390,
+     "prompt_tokens_max": 2959,
+     "output_chars": 600,
+     "max_tokens": 257
+    }
+   }
+  }
+ }
+}

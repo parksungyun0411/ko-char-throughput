@@ -1,0 +1,48 @@
+[project]
+name = "ko-char-throughput"
+version = "0.1.0"
+description = "한국어 글자 기준 LLM 서빙 처리량: 토크나이저별 1,000자당 토큰, vLLM 동시성별 글자/s·GPU 시간/100만 자"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "pyyaml>=6.0",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+# 토크나이저만 내려받아 토큰 수를 센다 (가중치는 받지 않는다). torch 불필요
+tok = [
+    "transformers>=5.15",
+    "tokenizers>=0.22",
+    "huggingface-hub>=1.0",
+    "jinja2>=3.1",
+    "pyarrow>=17",
+]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["tok: 내려받은 토크나이저가 있어야 하는 테스트 (make tokenizers 뒤에 실행)"]
+
+# vLLM이 모든 프로세스에서 불러오는 플러그인: kanana 설정 검증 우회 (kochar/compat.py)
+[project.entry-points."vllm.general_plugins"]
+kochar_compat = "kochar.compat:register"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# 커널 템플릿: 셸 스크립트를 문자열로 담는다
+"kaggle/kernel_template.py" = ["E501"]
