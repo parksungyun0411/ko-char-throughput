@@ -21,6 +21,19 @@ KAGGLE = os.environ.get("KAGGLE", str(Path.home() / ".local/bin/kaggle"))
 VLLM_VERSION = "0.30.0"
 
 
+def render(plan: str, slug: str, hours: float) -> str:
+    """커널 템플릿의 자리표시자를 채운 run.py 본문."""
+    if '"""' in plan:
+        raise ValueError("계획 파일에 큰따옴표 세 개를 쓸 수 없다")
+    src = (ROOT / "kaggle" / "kernel_template.py").read_text(encoding="utf-8")
+    return (
+        src.replace("__SLUG__", slug)
+        .replace("__HOURS_S__", str(int(hours * 3600)))
+        .replace("__VLLM__", VLLM_VERSION)
+        .replace("__PLAN__", plan.strip())
+    )
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     p.add_argument("slug")
@@ -29,15 +42,7 @@ def main() -> None:
     args = p.parse_args()
 
     plan = (ROOT / "kaggle" / "plans" / f"{args.slug}.sh").read_text(encoding="utf-8")
-    if '"""' in plan:
-        raise ValueError("계획 파일에 큰따옴표 세 개를 쓸 수 없다")
-    src = (ROOT / "kaggle" / "kernel_template.py").read_text(encoding="utf-8")
-    run = (
-        src.replace("__SLUG__", args.slug)
-        .replace("__HOURS_S__", str(int(args.hours * 3600)))
-        .replace("__VLLM__", VLLM_VERSION)
-        .replace("__PLAN__", plan.strip())
-    )
+    run = render(plan, args.slug, args.hours)
     out = ROOT / "kaggle" / "build" / args.slug
     out.mkdir(parents=True, exist_ok=True)
     (out / "run.py").write_text(run, encoding="utf-8")

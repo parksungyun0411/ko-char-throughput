@@ -1,4 +1,4 @@
-# ko-char-throughput Kaggle T4 커널. scripts/kaggle_push.sh가 __SLUG__·__HOURS__·__PLAN__을 채운다.
+# ko-char-throughput Kaggle T4 커널. scripts/kaggle_push.py가 이름·마감·실행 계획 자리표시자를 채운다.
 # 코드는 비공개 데이터셋 ko-char-throughput-bundle의 bundle.tgz(git archive + 프롬프트 풀)로 받는다.
 # 결과: /kaggle/working/out/raw/<모델>.json (요청 단위 원자료), /kaggle/working/logs/ (vLLM 로그·GPU 상태·단계 시각)
 import subprocess
