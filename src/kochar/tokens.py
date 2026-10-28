@@ -113,9 +113,22 @@ def tokenizer_fingerprint(key: str) -> str:
     return hashlib.sha256(blob).hexdigest()[:16]
 
 
-def context_len(key: str) -> int | None:
+def model_shape(key: str) -> dict:
+    """config.json의 층·헤드 수와 fp16 KV 캐시 바이트/토큰.
+
+    KV 바이트/토큰 = 2(K·V) × 층 × KV 헤드 × head_dim × 2바이트.
+    """
     cfg = json.loads((local_dir(key) / "config.json").read_text(encoding="utf-8"))
-    return cfg.get("max_position_embeddings")
+    head_dim = cfg.get("head_dim") or cfg["hidden_size"] // cfg["num_attention_heads"]
+    layers, kv_heads = cfg["num_hidden_layers"], cfg["num_key_value_heads"]
+    return {
+        "max_position_embeddings": cfg.get("max_position_embeddings"),
+        "num_hidden_layers": layers,
+        "hidden_size": cfg["hidden_size"],
+        "num_key_value_heads": kv_heads,
+        "head_dim": head_dim,
+        "kv_bytes_per_token_fp16": 2 * layers * kv_heads * head_dim * 2,
+    }
 
 
 def measure() -> dict:
@@ -134,7 +147,7 @@ def measure() -> dict:
             "revision": m["revision"],
             "vocab_size": len(tok),
             "fingerprint": tokenizer_fingerprint(key),
-            "max_position_embeddings": context_len(key),
+            "shape": model_shape(key),
             "template": template_overhead(tok, m.get("chat_template_kwargs")),
             "texts": {},
         }

@@ -7,7 +7,14 @@
    "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
    "vocab_size": 151669,
    "fingerprint": "8f5622a7f0b5b430",
-   "max_position_embeddings": 40960,
+   "shape": {
+    "max_position_embeddings": 40960,
+    "num_hidden_layers": 36,
+    "hidden_size": 2560,
+    "num_key_value_heads": 8,
+    "head_dim": 128,
+    "kv_bytes_per_token_fp16": 147456
+   },
    "template": {
     "with_template": 30,
     "body": 18,
@@ -81,7 +88,14 @@
    "revision": "7df4bc35ccd610e451809d7106e1c3cf82bfd44c",
    "vocab_size": 128259,
    "fingerprint": "90d443777a3ba0c7",
-   "max_position_embeddings": 32768,
+   "shape": {
+    "max_position_embeddings": 32768,
+    "num_hidden_layers": 32,
+    "hidden_size": 1792,
+    "num_key_value_heads": 8,
+    "head_dim": 128,
+    "kv_bytes_per_token_fp16": 131072
+   },
    "template": {
     "with_template": 30,
     "body": 15,
@@ -155,7 +169,14 @@
    "revision": "383eb221c52a32278f1985257b264ade8d982e60",
    "vocab_size": 131384,
    "fingerprint": "f218c8f74e44f0b1",
-   "max_position_embeddings": 32768,
+   "shape": {
+    "max_position_embeddings": 32768,
+    "num_hidden_layers": 48,
+    "hidden_size": 1792,
+    "num_key_value_heads": 8,
+    "head_dim": 128,
+    "kv_bytes_per_token_fp16": 196608
+   },
    "template": {
     "with_template": 515,
     "body": 10,
@@ -229,7 +250,14 @@
    "revision": "c963a5f4f6496c749f94064a20b33028b0db9f19",
    "vocab_size": 128259,
    "fingerprint": "90d443777a3ba0c7",
-   "max_position_embeddings": 32768,
+   "shape": {
+    "max_position_embeddings": 32768,
+    "num_hidden_layers": 32,
+    "hidden_size": 4096,
+    "num_key_value_heads": 8,
+    "head_dim": 128,
+    "kv_bytes_per_token_fp16": 131072
+   },
    "template": {
     "with_template": 30,
     "body": 15,
@@ -303,7 +331,14 @@
    "revision": "ba21c20ea1b31ded1ec3e2fb432335077dc4be98",
    "vocab_size": 102400,
    "fingerprint": "2c27212a25bcddc9",
-   "max_position_embeddings": 16384,
+   "shape": {
+    "max_position_embeddings": 16384,
+    "num_hidden_layers": 28,
+    "hidden_size": 3584,
+    "num_key_value_heads": 4,
+    "head_dim": 128,
+    "kv_bytes_per_token_fp16": 57344
+   },
    "template": {
     "with_template": 14,
     "body": 9,
@@ -377,7 +412,14 @@
    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
    "vocab_size": 151669,
    "fingerprint": "8f5622a7f0b5b430",
-   "max_position_embeddings": 262144,
+   "shape": {
+    "max_position_embeddings": 262144,
+    "num_hidden_layers": 36,
+    "hidden_size": 2560,
+    "num_key_value_heads": 8,
+    "head_dim": 128,
+    "kv_bytes_per_token_fp16": 147456
+   },
    "template": {
     "with_template": 26,
     "body": 18,

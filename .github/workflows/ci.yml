@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install
+        run: pip install -e ".[dev]"
+      - name: lint
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: test
+        # 원천 텍스트·토크나이저 없이 도는 테스트만 있다 (부하 측정기는 가짜 스트리밍 서버로 확인)
+        run: pytest -q -rs
+      - name: report
+        # 커밋된 측정 파일로 RESULTS.md를 다시 만들어 커밋본과 같은지 확인한다
+        run: |
+          python -m kochar.report
+          git diff --exit-code reports/RESULTS.md
