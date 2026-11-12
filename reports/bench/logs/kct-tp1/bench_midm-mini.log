@@ -1,0 +1,49 @@
+vLLM 준비 완료: midm-mini (K-intelligence/Midm-2.0-Mini-Instruct), 149초
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+ModuleNotFoundError: No module named 'wrapt'
+[midm-mini] r1 classify c=1: n=16 err=0 wall 6.8s out 9.4 tok/s ttft p95 0.38s
+[midm-mini] r1 classify c=2: n=16 err=0 wall 6.1s out 10.5 tok/s ttft p95 0.72s
+[midm-mini] r1 classify c=4: n=16 err=0 wall 5.7s out 11.2 tok/s ttft p95 1.34s
+[midm-mini] r1 classify c=8: n=24 err=0 wall 8.2s out 11.7 tok/s ttft p95 2.34s
+[midm-mini] r1 classify c=16: n=48 err=0 wall 15.8s out 12.2 tok/s ttft p95 5.20s
+[midm-mini] r1 classify c=32: n=96 err=0 wall 31.1s out 12.4 tok/s ttft p95 9.48s
+[midm-mini] r1 classify c=64: n=192 err=0 wall 63.0s out 12.2 tok/s ttft p95 18.78s
+[midm-mini] r1 rag c=1: n=4 err=0 wall 25.3s out 20.6 tok/s ttft p95 2.19s
+[midm-mini] r1 rag c=4: n=4 err=0 wall 15.8s out 33.0 tok/s ttft p95 8.20s
+[midm-mini] r1 rag c=16: n=16 err=0 wall 55.9s out 37.2 tok/s ttft p95 34.91s
+[midm-mini] r1 rag c=64: n=64 err=0 wall 226.6s out 36.7 tok/s ttft p95 210.02s
+[midm-mini] r1 summary c=1: n=4 err=0 wall 64.1s out 16.3 tok/s ttft p95 6.03s
+[midm-mini] r1 summary c=4: n=4 err=0 wall 44.8s out 23.3 tok/s ttft p95 22.88s
+[midm-mini] r1 summary c=16: n=16 err=0 wall 174.6s out 23.9 tok/s ttft p95 148.81s
+[midm-mini] r1 summary c=64: n=64 err=0 wall 692.6s out 24.1 tok/s ttft p95 635.16s
+[midm-mini] r2 classify c=1: n=16 err=0 wall 6.9s out 9.2 tok/s ttft p95 0.38s
+[midm-mini] r2 classify c=2: n=16 err=0 wall 6.4s out 10.0 tok/s ttft p95 0.75s
+[midm-mini] r2 classify c=4: n=16 err=0 wall 5.7s out 11.2 tok/s ttft p95 1.36s
+[midm-mini] r2 classify c=8: n=24 err=0 wall 8.3s out 11.6 tok/s ttft p95 2.36s
+[midm-mini] r2 classify c=16: n=48 err=0 wall 15.8s out 12.1 tok/s ttft p95 5.24s
+[midm-mini] r2 classify c=32: n=96 err=0 wall 31.7s out 12.1 tok/s ttft p95 9.82s
+[midm-mini] r2 classify c=64: n=192 err=0 wall 63.4s out 12.1 tok/s ttft p95 19.31s
+[midm-mini] r2 rag c=1: n=4 err=0 wall 25.2s out 20.6 tok/s ttft p95 2.18s
+[midm-mini] r2 rag c=4: n=4 err=0 wall 15.8s out 32.8 tok/s ttft p95 8.26s
+[midm-mini] r2 rag c=16: n=16 err=0 wall 55.8s out 37.3 tok/s ttft p95 34.84s
+[midm-mini] r2 rag c=64: n=64 err=0 wall 224.6s out 37.0 tok/s ttft p95 208.71s
+[midm-mini] r2 summary c=1: n=4 err=0 wall 64.6s out 16.2 tok/s ttft p95 6.25s
+[midm-mini] r2 summary c=4: n=4 err=0 wall 44.8s out 23.3 tok/s ttft p95 22.82s
+[midm-mini] r2 summary c=16: n=16 err=0 wall 175.4s out 23.8 tok/s ttft p95 149.41s
+[midm-mini] r2 summary c=64: n=64 err=0 wall 689.1s out 24.2 tok/s ttft p95 633.01s
+[midm-mini] r3 classify c=1: n=16 err=0 wall 7.1s out 9.0 tok/s ttft p95 0.44s
+[midm-mini] r3 classify c=2: n=16 err=0 wall 6.2s out 10.4 tok/s ttft p95 0.74s
+[midm-mini] r3 classify c=4: n=16 err=0 wall 5.8s out 11.1 tok/s ttft p95 1.36s
+[midm-mini] r3 classify c=8: n=24 err=0 wall 8.3s out 11.6 tok/s ttft p95 2.34s
+[midm-mini] r3 classify c=16: n=48 err=0 wall 15.7s out 12.2 tok/s ttft p95 5.20s
+[midm-mini] r3 classify c=32: n=96 err=0 wall 31.7s out 12.1 tok/s ttft p95 9.80s
+[midm-mini] r3 classify c=64: n=192 err=0 wall 63.3s out 12.1 tok/s ttft p95 19.04s
+[midm-mini] r3 rag c=1: n=4 err=0 wall 25.3s out 20.5 tok/s ttft p95 2.21s
+[midm-mini] r3 rag c=4: n=4 err=0 wall 16.2s out 32.0 tok/s ttft p95 8.55s
+[midm-mini] r3 rag c=16: n=16 err=0 wall 55.4s out 37.5 tok/s ttft p95 34.58s
+[midm-mini] r3 rag c=64: n=64 err=0 wall 222.9s out 37.3 tok/s ttft p95 206.98s
+[midm-mini] r3 summary c=1: n=4 err=0 wall 65.2s out 16.0 tok/s ttft p95 6.26s
+[midm-mini] r3 summary c=4: n=4 err=0 wall 45.4s out 23.0 tok/s ttft p95 23.42s
+[midm-mini] r3 summary c=16: n=16 err=0 wall 174.2s out 24.0 tok/s ttft p95 148.52s
+[midm-mini] r3 summary c=64: n=64 err=0 wall 690.7s out 24.2 tok/s ttft p95 633.74s
+저장: /kaggle/working/out/raw/midm-mini.json (45점, 건너뜀 0)

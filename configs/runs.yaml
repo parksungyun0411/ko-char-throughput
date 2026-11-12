@@ -1,2 +1,24 @@
 # 결과 표에 넣는 원자료. 점검 커널(kct-smoke)은 넣지 않는다.
-main: {}
+main:
+  qwen3-4b:
+    raw: reports/bench/raw/kct-tp1/qwen3-4b.json
+    log: reports/bench/logs/kct-tp1/vllm_qwen3-4b.log
+    kernel: kct-tp1
+  kanana-2.1b:
+    raw: reports/bench/raw/kct-tp1/kanana-2.1b.json
+    log: reports/bench/logs/kct-tp1/vllm_kanana-2.1b.log
+    kernel: kct-tp1
+  midm-mini:
+    raw: reports/bench/raw/kct-tp1/midm-mini.json
+    log: reports/bench/logs/kct-tp1/vllm_midm-mini.log
+    kernel: kct-tp1
+
+checks:
+  interference:
+    model: kanana-2.1b
+    solo_raw: reports/bench/raw/kct-smoke/kanana-2.1b.json
+    shared_raw: reports/bench/raw/kct-tp1/kanana-2.1b.json
+    note: >-
+      본 측정에서 kanana-1.5-2.1b(GPU 1, 04:07~05:13 UTC)는 처음부터 끝까지 Qwen3-4B(GPU 0)와 함께 돌았다.
+      점검 커널은 예열을 강화하기 전 코드(599e121)라 예열이 프로파일마다 2건이었고, 본 측정은 분류형 16건·RAG형과 요약형 4건이다.
+      두 조건이 함께 바뀌었으므로 차이를 간섭만의 효과로 보지 않는다.

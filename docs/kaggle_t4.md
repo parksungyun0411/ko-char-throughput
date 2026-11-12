@@ -45,9 +45,27 @@ kaggle kernels output seongyunpark0411/kct-tp1 -p kaggle/out/kct-tp1   # 끝난 
 
 v1은 템플릿 머리 주석의 자리표시자가 계획 내용으로 바뀌어 파이썬 문법 오류로 바로 끝났다. 주석을 고치고 렌더링한 커널을 파싱하는 테스트를 넣었다(`tests/test_kernel.py`).
 
+### kct-tp1 (본 측정 1, TP=1 3모델, 2026-10-28 04:03 UTC, 측정 2시간 25분)
+
+GPU 0과 GPU 1에 서버를 하나씩 띄워 동시에 쟀다. 묶음은 db6addf, 커널 안 마감은 2.5시간이었다.
+
+| GPU | 단계 | 시작 (UTC) | 소요 |
+|---|---|---|---:|
+| - | vLLM 설치 | 04:03 | 4분 8초 |
+| 0 | Qwen3-4B: 기동 232초, 3개 프로파일 × 동시성 전부, 반복 3 | 04:07 | 1시간 55분 52초 |
+| 1 | kanana-1.5-2.1b: 기동 227초, 같은 점 | 04:07 | 1시간 5분 30초 |
+| 1 | Midm-2.0-Mini: 기동 149초, 같은 점 | 05:13 | 1시간 15분 20초 |
+
+세 모델 모두 45점을 다 쟀고(건너뜀 0), 요청 1,752건씩 오류는 0건이었다.
+Qwen3-4B가 06:03:23에 끝난 뒤 Midm-2.0-Mini의 반복 3(15점, 06:04:26~06:28:20)은 VM에서 혼자 돌았다. 반복 1·2는 Qwen3-4B 서버와 함께 돌았고, 반복 2의 요약형 동시성 64(05:52:57~06:04:26)는 걸쳐 있다.
+결과 표의 중앙값은 이 두 조건을 섞은 값이다.
+
+측정은 06:28:22에 끝났지만 커널은 시작 12시간 뒤인 16:03에 끊겼다(상태 `CANCEL_ACKNOWLEDGED`, 아래 5번). 정확히 12시간 뒤라 Kaggle 실행 시간 상한으로 보인다. 출력 파일은 끊긴 뒤에도 받을 수 있었다.
+
 ## 문제와 대응
 
 1. macOS tar 확장 속성: 묶음을 macOS tar로 만들자 리눅스 tar가 파일마다 `LIBARCHIVE.xattr.com.apple.provenance` 경고를 냈다. 압축은 정상으로 풀렸고, 이후 묶음은 `--no-xattrs --no-mac-metadata`로 만든다.
 2. 무해한 경고: venv에서 `Error in sitecustomize … No module named 'wrapt'`가 찍힌다. Kaggle 기본 파이썬의 sitecustomize가 venv에 없는 wrapt를 불러서 나는 메시지로, jeju-emotion-lora에서도 같았고 서빙에는 영향이 없었다.
 3. 첫 요청의 JIT 컴파일: 점검 커널 로그에 `Triton kernel JIT compilation during inference: kernel_unified_attention` 경고가 있었다. 본 측정에서는 측정 전에 프로파일마다 예열 요청(분류형 16건 동시 16, RAG·요약형 4건 동시 4)을 보낸다.
 4. 동시 GPU 세션 한도: 다른 프로젝트 커널 두 개가 돌고 있어 kct-tp1을 올릴 때 `Maximum batch GPU session count of 2 reached`가 났다. 2분마다 다시 올리는 반복문으로 11분 뒤에 올렸다.
+5. 끝나지 않는 커널: kct-tp1 계획의 `( … ) & ( … ) & wait`에서 인자 없는 `wait`가 템플릿이 백그라운드로 띄운 `nvidia-smi dmon`까지 기다렸다. 측정은 2시간 25분에 끝났는데 `ALL_DONE`에 닿지 못했고, 시작 12시간 뒤까지 GPU 두 장을 잡았다(`dmon.txt` 마지막 기록 16:03:34 UTC). 남은 9.6시간 동안 GPU는 놀았다. 주간 한도는 세션 시간으로 세므로 12시간 모두 쓴 것으로 장부에 적었다. 계획은 기다릴 PID를 적게 고쳤다(`wait "$P0" "$P1"`). `kaggle_push.py`는 인자 없는 `wait`가 든 계획을 거부한다. 커널 전체는 GNU `timeout`으로 커널 안 마감 + 30분에서 끊는다.

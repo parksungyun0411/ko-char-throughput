@@ -1,0 +1,10 @@
+2026-10-28T04:03:23Z START kct-tp1 deadline=2026-10-28T06:33:23Z
+2026-10-28T04:03:24Z bundle sha=db6addf0f4cefefd9e0ab5ba670bbc6636ddee5b
+2026-10-28T04:03:24Z SETUP vllm
+2026-10-28T04:07:32Z SETUP_DONE vllm 0.30.0 torch 2.13.0+cu130 transformers 5.21.0 cuda 13.0
+2026-10-28T04:07:32Z START qwen3-4b gpus=0 tp=1
+2026-10-28T04:07:32Z START kanana-2.1b gpus=1 tp=1
+2026-10-28T05:13:02Z END kanana-2.1b rc=0 3930s
+2026-10-28T05:13:02Z START midm-mini gpus=1 tp=1
+2026-10-28T06:03:24Z END qwen3-4b rc=0 6952s
+2026-10-28T06:28:22Z END midm-mini rc=0 4520s
