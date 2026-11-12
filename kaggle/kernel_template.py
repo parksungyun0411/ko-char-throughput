@@ -65,5 +65,11 @@ __PLAN__
 kill $DMON 2>/dev/null
 log "ALL_DONE $(( $(date +%s) - T_START ))s"
 """
-subprocess.run(["bash", "-c", SH])
+# 커널 전체 상한 = 커널 안 마감 + 30분. 멈춘 단계가 Kaggle 12시간 상한까지 GPU를 잡지 않게 한다.
+# GNU timeout은 프로세스 그룹 전체(vLLM 서버 포함)에 신호를 보낸다.
+LIMIT_S = int("__HOURS_S__") + 1800
+r = subprocess.run(["timeout", "-k", "60", f"{LIMIT_S}s", "bash", "-c", SH])
+if r.returncode in (124, 137):
+    with open("/kaggle/working/logs/steps.log", "a") as f:
+        f.write(f"TIMEOUT {LIMIT_S}s rc={r.returncode}\n")
 print(open("/kaggle/working/logs/steps.log").read())

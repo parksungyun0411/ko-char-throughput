@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -19,12 +20,19 @@ ROOT = Path(__file__).resolve().parents[1]
 USER = os.environ.get("KAGGLE_USER", "seongyunpark0411")
 KAGGLE = os.environ.get("KAGGLE", str(Path.home() / ".local/bin/kaggle"))
 VLLM_VERSION = "0.30.0"
+# 줄 처음이나 ; & | ( 뒤에 오고, 뒤에 PID 없이 끝나는 wait
+BARE_WAIT = re.compile(r"(?:^|[;&|(])\s*wait\s*(?:$|[;&|)#])", re.MULTILINE)
 
 
 def render(plan: str, slug: str, hours: float) -> str:
     """커널 템플릿의 자리표시자를 채운 run.py 본문."""
     if '"""' in plan:
         raise ValueError("계획 파일에 큰따옴표 세 개를 쓸 수 없다")
+    if BARE_WAIT.search(plan):
+        raise ValueError(
+            "계획 파일에 인자 없는 wait를 쓸 수 없다. 백그라운드 nvidia-smi dmon까지 기다려 "
+            "커널이 끝나지 않는다. 기다릴 PID를 적는다"
+        )
     src = (ROOT / "kaggle" / "kernel_template.py").read_text(encoding="utf-8")
     return (
         src.replace("__SLUG__", slug)
