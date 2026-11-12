@@ -1,3 +1,114 @@
-# ko-char-throughput
+# 한국어 글자 기준 LLM 서빙 처리량 (ko-char-throughput)
 
-작성 중. 측정 방법은 [docs/method.md](docs/method.md), 진행은 [reports/BUILD_LOG.md](reports/BUILD_LOG.md).
+[![CI](https://github.com/parksungyun0411/ko-char-throughput/actions/workflows/ci.yml/badge.svg)](https://github.com/parksungyun0411/ko-char-throughput/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white) ![상태](https://img.shields.io/badge/상태-측정_중-yellow) [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+모델마다 토크나이저가 달라서 같은 한국어 1,000자가 만드는 토큰 수가 다릅니다. 그래서 서빙 벤치마크의 tokens/s를 그대로 비교하면 사용자가 실제로 받는 글자 속도와 어긋날 수 있습니다. 이 저장소는 한국어 오픈 모델 5종을 같은 GPU에서 vLLM으로 띄우고, 처리량을 tokens/s가 아니라 한국어 글자/s, p95 TTFT, 100만 자당 GPU 시간으로 다시 잽니다.
+
+구축형 사업의 사이징 질문은 "하루 문서 몇 쪽, 동시 사용자 몇 명"입니다. 토큰 단가로 견적을 내면 토크나이저 차이만큼 틀어지므로, 입력·출력 길이를 처음부터 글자로 정해 부하를 걸었습니다.
+
+## 결과 요약
+
+(측정 중)
+
+## 측정 설계
+
+| 단계 | 내용 | GPU |
+|---|---|---|
+| ① 1,000자당 토큰 | 텍스트 3종(민원 질의응답, 뉴스·위키 지문, 일상 대화) × 원천 자료의 역할(질의·답변 등)마다 토큰 수를 셉니다. 토크나이저 파일만 받습니다 | 불필요 |
+| ② 부하 프로파일 | 분류형(입력 300자/출력 10자), RAG형(3,000자/300자), 요약형(6,000자/600자). 입력 본문을 정확히 그 글자 수로 자르고, 출력은 모델마다 같은 글자 수에 해당하는 토큰 수로 고정합니다 | 불필요 |
+| ③ vLLM 부하 측정 | 동시성 1·4·16·64(분류형은 2·8·32도), 반복 3회. 스트리밍으로 TTFT, 출력 tokens/s, E2E 지연을 잽니다 | Kaggle T4 |
+| ④ 글자 환산 | 출력 tokens/s를 글자/s로, 다시 100만 자당 GPU 시간과 가정 단가의 달러로 바꿉니다 | 불필요 |
+| ⑤ 순위 비교 | 같은 구성 안에서 tokens/s 순위와 글자/s 순위가 뒤집히는 쌍을 찾습니다 | 불필요 |
+| ⑥ 수용량 | p95 TTFT 1초(계획서의 SLA)와 3초·10초 기준으로 GPU 한 장이 받을 수 있는 동시 요청 수를 셉니다 | 불필요 |
+
+글자는 NFC 정규화 뒤 공백·줄바꿈을 포함한 문자 수입니다. 정의와 집계 규칙은 GPU 측정 전에 [docs/method.md](docs/method.md)에 적어 두었습니다.
+
+## 모델
+
+상업 이용이 가능한 라이선스만 썼습니다. 2026-10-28에 Hugging Face 모델 카드 메타데이터로 라이선스를 확인했고, 리비전은 [configs/models.yaml](configs/models.yaml)에 커밋 해시로 고정했습니다. EXAONE은 비상업 라이선스(EXAONE AI Model License 1.2 - NC)라 넣지 않았습니다.
+
+| 모델 | Hugging Face | 라이선스 | 파라미터 | T4 구성 |
+|---|---|---|---:|---|
+| Qwen3-4B | `Qwen/Qwen3-4B` | Apache-2.0 | 4.02B | 1장 (`enable_thinking=false`) |
+| kanana-1.5-2.1b | `kakaocorp/kanana-1.5-2.1b-instruct-2505` | Apache-2.0 | 2.32B | 1장 |
+| Midm-2.0-Mini | `K-intelligence/Midm-2.0-Mini-Instruct` | MIT | 2.31B | 1장 |
+| kanana-1.5-8b | `kakaocorp/kanana-1.5-8b-instruct-2505` | Apache-2.0 | 8.03B | 2장 (TP=2) |
+| A.X-4.0-Light | `skt/A.X-4.0-Light` | Apache-2.0 | 7.26B | 2장 (TP=2) |
+
+T4는 bf16이 없어 모두 fp16으로 띄웠습니다. 7~8B 모델은 fp16 가중치만 14.5~16GB라 15GB T4 한 장에 들어가지 않아 두 장에 텐서 병렬로 나눴습니다(AWQ 양자화본은 쓰지 않음). 순위표는 GPU 한 장 구성과 두 장 구성을 섞지 않고 따로 만듭니다.
+
+## 데이터
+
+| 종류 | 자료 | 라이선스 | 저장소에 넣은 것 |
+|---|---|---|---|
+| 민원 | [국민권익위원회 민원정책 질의응답](https://www.data.go.kr/data/15074671/openapi.do) 2,000건 | 공공데이터포털 이용허락범위 제한 없음 | 표본 id |
+| 뉴스·위키 | [KLUE MRC](https://huggingface.co/datasets/klue/klue) 검증 분할 지문 2,000개 | CC-BY-SA-4.0 | 표본 id, 원천 파일 sha256 |
+| 대화체 | [songys/Chatbot_data](https://github.com/songys/Chatbot_data) 11,823쌍 | MIT | 원천 파일 sha256 |
+
+원문과 그로 만든 프롬프트는 커밋하지 않고 `make data`, `make prompts`로 다시 만듭니다. 받은 파일은 sha256으로 확인합니다([configs/data.yaml](configs/data.yaml), [data/manifest.json](data/manifest.json)).
+
+계획서는 서울시 다산콜센터 FAQ(공공누리 1유형, 100행)를 쓰려 했습니다. 이 자료는 파일 내려받기 없이 서울 열린데이터광장 OpenAPI로만 제공되고, 샘플 키는 한 번에 5건까지라 개인 인증키 없이는 100건을 받을 수 없었습니다. 같은 민원 질의응답 성격이면서 표본이 큰 위 자료로 바꿨습니다. 민원 원천은 같은 저장소 소유자의 [minwon-rag](https://github.com/parksungyun0411/minwon-rag) 수집기가 공공데이터포털 API로 받은 파일입니다. 대화체는 계획서의 제주어 프로젝트 문장(AI Hub 파생) 대신 MIT 라이선스 공개 자료로 바꿨습니다.
+
+## 기술 스택
+
+| 영역 | 기술 |
+|---|---|
+| 언어 | ![Python](https://img.shields.io/badge/Python_3.12-3776AB?logo=python&logoColor=white) ![uv](https://img.shields.io/badge/uv-DE5FE9) |
+| 토큰 측정 | ![Transformers](https://img.shields.io/badge/Transformers-토크나이저만-FFD21E?logo=huggingface&logoColor=black) |
+| 서빙·부하 | ![vLLM](https://img.shields.io/badge/vLLM_0.30.0-5B6770) ![httpx](https://img.shields.io/badge/httpx-스트리밍-5B6770) |
+| 실행 환경 | ![Kaggle](https://img.shields.io/badge/Kaggle-T4_×2-20BEFF?logo=kaggle&logoColor=white) |
+| 코드 품질 | ![pytest](https://img.shields.io/badge/pytest-0A9EDC?logo=pytest&logoColor=white) ![Ruff](https://img.shields.io/badge/Ruff-D7FF64?logo=ruff&logoColor=black) ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white) |
+
+## 실행 방법
+
+로컬 단계는 Python 3.12와 uv로 돌아갑니다. 토크나이저 파일만 받고 모델 가중치는 받지 않습니다.
+
+```bash
+make setup-dev
+make data          # 텍스트 3종 (민원은 MINWON_CORPUS=minwon-rag의 corpus.jsonl 경로)
+make tokenizers    # 토크나이저·config 파일만
+make tokens        # reports/tokens/tokens_per_1000.json
+make prompts budget
+make test lint
+```
+
+GPU 단계는 Kaggle 커널로 돌렸습니다. 묶음 만들기, 커널 올리기, 단계별 소요 시간과 실행 중 생긴 문제는 [docs/kaggle_t4.md](docs/kaggle_t4.md)에 있습니다.
+
+```bash
+scripts/kaggle_bundle.sh version            # 커밋된 코드 + 프롬프트 풀 → 비공개 데이터셋
+make kaggle-push SLUG=kct-tp1 HOURS=2.5     # kaggle/plans/kct-tp1.sh
+make analyze report                         # 원자료 → reports/bench/summary.json → reports/RESULTS.md
+```
+
+GPU가 있는 리눅스 머신에서는 커널 없이 직접 돌릴 수 있습니다(vllm 0.30.0을 깐 환경에 `pip install -e .`).
+
+```bash
+VLLM=vllm scripts/with_vllm.sh Qwen/Qwen3-4B qwen3-4b \
+  --revision 1cfa9a7208912126459214e8b04321603b3df60c --dtype float16 \
+  --max-model-len 8192 --no-enable-prefix-caching -- \
+  python -m kochar.bench --model-key qwen3-4b --served qwen3-4b \
+    --out reports/bench/raw/local/qwen3-4b.json
+```
+
+## 프로젝트 구조
+
+```
+configs/            모델(리비전·TP), 텍스트 원천, 부하 프로파일, 가정 단가, 결과에 넣을 실행 목록
+src/kochar/
+  chars.py          글자 수 정의 (NFC, 공백 포함)
+  data.py           텍스트 3종 내려받기·표본 → data/texts, data/manifest.json
+  tokens.py         토크나이저만으로 1,000자당 토큰, 템플릿 덧붙임, KV 바이트/토큰
+  prompts.py        프로파일별 프롬프트 풀(정확히 N자), 모델별 입력 토큰·max_tokens
+  bench.py          vLLM 스트리밍 부하 측정 (요청 단위 원자료 JSON)
+  analyze.py        반복 집계, 글자 환산, 순위 뒤집힘, 수용량, GPU 시간
+  report.py         reports/RESULTS.md 생성
+  compat.py         kanana-1.5-2.1b 설정 검증 우회 (vLLM 플러그인)
+scripts/            with_vllm.sh, Kaggle 묶음·커널 올리기
+kaggle/             커널 템플릿과 실행 계획
+reports/            tokens/, bench/raw·logs (원자료), RESULTS.md, BUILD_LOG.md
+tests/              가짜 스트리밍 서버로 부하 측정기까지 확인
+```
+
+## 라이선스
+
+코드는 [MIT](LICENSE)입니다. 텍스트 자료는 각 원천의 라이선스를 따르며 저장소에는 원문을 넣지 않았습니다.
