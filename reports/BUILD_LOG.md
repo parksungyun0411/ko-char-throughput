@@ -4,7 +4,7 @@
 
 ## 고정 사항
 
-- 저장소: GitHub parksungyun0411/ko-char-throughput (2026-12-29 기준 비공개)
+- 저장소: GitHub parksungyun0411/ko-char-throughput (2026-12-29 공개)
 - 커밋: `git -c user.name=parksungyun0411 -c user.email=154411170+parksungyun0411@users.noreply.github.com commit`, 커밋마다 `gitleaks detect --no-banner --redact` 먼저
 - Kaggle 계정 seongyunpark0411, CLI ~/.local/bin/kaggle. 이번 주(10-24 토 기준) 이 프로젝트 몫은 최대 8 GPU 시간. 공동 장부: kaggle_gpu_ledger.md (저장소 밖)
 - 만든 Kaggle 데이터셋(나중에 지울 것): 아래 표
