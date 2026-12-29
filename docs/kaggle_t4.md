@@ -1,6 +1,6 @@
 # Kaggle T4 실행 기록
 
-계획서는 RTX 4090 한 장을 가정했지만, 쓸 수 있는 GPU가 Kaggle 무료 T4 두 장뿐이라 T4에서 쟀다.
+처음에는 RTX 4090 한 장을 가정했지만, 쓸 수 있는 GPU가 Kaggle 무료 T4 두 장뿐이라 T4에서 쟀다.
 모든 수치는 `reports/bench/raw/`의 원자료와 `reports/bench/logs/`의 로그에서 나온다. 결과 표는 [reports/RESULTS.md](../reports/RESULTS.md).
 
 ## 환경
