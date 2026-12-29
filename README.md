@@ -1,14 +1,28 @@
 # 한국어 글자 기준 LLM 서빙 처리량 (ko-char-throughput)
 
-[![CI](https://github.com/parksungyun0411/ko-char-throughput/actions/workflows/ci.yml/badge.svg)](https://github.com/parksungyun0411/ko-char-throughput/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white) ![상태](https://img.shields.io/badge/상태-측정_중-yellow) [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/parksungyun0411/ko-char-throughput/actions/workflows/ci.yml/badge.svg)](https://github.com/parksungyun0411/ko-char-throughput/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white) [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-모델마다 토크나이저가 달라서 같은 한국어 1,000자가 만드는 토큰 수가 다릅니다. 그래서 서빙 벤치마크의 tokens/s를 그대로 비교하면 사용자가 실제로 받는 글자 속도와 어긋날 수 있습니다. 이 저장소는 한국어 오픈 모델 5종을 같은 GPU에서 vLLM으로 띄우고, 처리량을 tokens/s가 아니라 한국어 글자/s, p95 TTFT, 100만 자당 GPU 시간으로 다시 잽니다.
+모델마다 토크나이저가 달라서 같은 한국어 1,000자가 만드는 토큰 수가 다릅니다. 그래서 서빙 벤치마크의 tokens/s를 그대로 비교하면 사용자가 실제로 받는 글자 속도와 어긋날 수 있습니다. 이 저장소는 한국어 오픈 모델을 Kaggle T4에서 vLLM으로 띄우고, 처리량을 tokens/s가 아니라 한국어 글자/s, p95 TTFT, 100만 자당 GPU 시간으로 다시 잽니다. 토큰 수는 5종, 서빙은 T4 한 장에 들어가는 3종을 쟀습니다.
 
 구축형 사업의 사이징 질문은 "하루 문서 몇 쪽, 동시 사용자 몇 명"입니다. 토큰 단가로 견적을 내면 토크나이저 차이만큼 틀어지므로, 입력·출력 길이를 처음부터 글자로 정해 부하를 걸었습니다.
 
 ## 결과 요약
 
-(측정 중)
+tokens/s로는 비슷한 두 모델이 글자/s로는 1.5배 차이가 났습니다. RAG형 부하(입력 3,000자, 출력 300자)의 동시성 4·16·64에서 Qwen3-4B는 Midm-2.0-Mini보다 tokens/s가 1.02~1.04배였지만, 글자/s로 바꾸면 0.66~0.68배로 순위가 뒤집혔습니다.
+
+2026-10-28에 T4 한 장씩으로 잰 값이고, 동시성 64에서 반복 3회의 중앙값입니다. 100만 자당 GPU 시간은 이 글자/s로 계산했습니다.
+
+| 모델 | 1,000자당 토큰 (민원 답변) | RAG형 tokens/s | RAG형 글자/s | 100만 자당 GPU 시간 (분류 / RAG / 요약) |
+|---|---:|---:|---:|---:|
+| kanana-1.5-2.1b | 605 | 66.2 | 109.4 | 1.46 / 2.54 / 4.70 |
+| Midm-2.0-Mini | 435 | 37.0 | 85.2 | 9.95 / 3.26 / 5.00 |
+| Qwen3-4B | 669 | 38.5 | 57.6 | 2.55 / 4.82 / 8.45 |
+| kanana-1.5-8b | 605 | 재지 않음 | 재지 않음 | 재지 않음 |
+| A.X-4.0-Light | 428 | 재지 않음 | 재지 않음 | 재지 않음 |
+
+- 분류형에서는 순위가 뒤집히지 않았고 Midm-2.0-Mini가 가장 느렸습니다. 이 모델의 채팅 템플릿은 요청마다 기본 시스템 프롬프트를 넣어, 본문 300자짜리 요청의 입력이 636토큰입니다(Qwen3-4B는 218토큰).
+- T4 한 장으로 RAG형 p95 TTFT 1초를 지킨 모델은 없었습니다. 동시 요청이 하나일 때도 1.37~2.61초였습니다.
+- 전체 표(동시성별 처리량, 지연, 수용량, KV 캐시)는 [reports/RESULTS.md](reports/RESULTS.md)에 있습니다.
 
 ## 측정 설계
 
@@ -32,10 +46,10 @@
 | Qwen3-4B | `Qwen/Qwen3-4B` | Apache-2.0 | 4.02B | 1장 (`enable_thinking=false`) |
 | kanana-1.5-2.1b | `kakaocorp/kanana-1.5-2.1b-instruct-2505` | Apache-2.0 | 2.32B | 1장 |
 | Midm-2.0-Mini | `K-intelligence/Midm-2.0-Mini-Instruct` | MIT | 2.31B | 1장 |
-| kanana-1.5-8b | `kakaocorp/kanana-1.5-8b-instruct-2505` | Apache-2.0 | 8.03B | 2장 (TP=2) |
-| A.X-4.0-Light | `skt/A.X-4.0-Light` | Apache-2.0 | 7.26B | 2장 (TP=2) |
+| kanana-1.5-8b | `kakaocorp/kanana-1.5-8b-instruct-2505` | Apache-2.0 | 8.03B | 2장 (TP=2), 서빙은 재지 않음 |
+| A.X-4.0-Light | `skt/A.X-4.0-Light` | Apache-2.0 | 7.26B | 2장 (TP=2), 점검 실행만 함 |
 
-T4는 bf16이 없어 모두 fp16으로 띄웠습니다. 7~8B 모델은 fp16 가중치만 14.5~16GB라 15GB T4 한 장에 들어가지 않아 두 장에 텐서 병렬로 나눴습니다(AWQ 양자화본은 쓰지 않음). 순위표는 GPU 한 장 구성과 두 장 구성을 섞지 않고 따로 만듭니다.
+T4는 bf16이 없어 모두 fp16으로 띄웠습니다. 7~8B 모델은 fp16 가중치만 14.5~16GB라 15GB T4 한 장에 들어가지 않아 두 장에 텐서 병렬로 나눠야 합니다(AWQ 양자화본은 쓰지 않음). 두 장 구성의 실행 계획은 [kaggle/plans/kct-tp2.sh](kaggle/plans/kct-tp2.sh)에 있고 아직 돌리지 않았습니다. 순위표는 GPU 한 장 구성과 두 장 구성을 섞지 않고 따로 만듭니다.
 
 ## 데이터
 
@@ -45,7 +59,7 @@ T4는 bf16이 없어 모두 fp16으로 띄웠습니다. 7~8B 모델은 fp16 가�
 | 뉴스·위키 | [KLUE MRC](https://huggingface.co/datasets/klue/klue) 검증 분할 지문 2,000개 | CC-BY-SA-4.0 | 표본 id, 원천 파일 sha256 |
 | 대화체 | [songys/Chatbot_data](https://github.com/songys/Chatbot_data) 11,823쌍 | MIT | 원천 파일 sha256 |
 
-원문과 그로 만든 프롬프트는 커밋하지 않고 `make data`, `make prompts`로 다시 만듭니다. 받은 파일은 sha256으로 확인합니다([configs/data.yaml](configs/data.yaml), [data/manifest.json](data/manifest.json)).
+원문 파일과 그로 만든 프롬프트는 커밋하지 않고 `make data`, `make prompts`로 다시 만듭니다. 받은 파일은 sha256으로 확인합니다([configs/data.yaml](configs/data.yaml), [data/manifest.json](data/manifest.json)).
 
 계획서는 서울시 다산콜센터 FAQ(공공누리 1유형, 100행)를 쓰려 했습니다. 이 자료는 파일 내려받기 없이 서울 열린데이터광장 OpenAPI로만 제공되고, 샘플 키는 한 번에 5건까지라 개인 인증키 없이는 100건을 받을 수 없었습니다. 같은 민원 질의응답 성격이면서 표본이 큰 위 자료로 바꿨습니다. 민원 원천은 같은 저장소 소유자의 [minwon-rag](https://github.com/parksungyun0411/minwon-rag) 수집기가 공공데이터포털 API로 받은 파일입니다. 대화체는 계획서의 제주어 프로젝트 문장(AI Hub 파생) 대신 MIT 라이선스 공개 자료로 바꿨습니다.
 
@@ -109,6 +123,16 @@ reports/            tokens/, bench/raw·logs (원자료), RESULTS.md, BUILD_LOG.
 tests/              가짜 스트리밍 서버로 부하 측정기까지 확인
 ```
 
+## 한계
+
+- 7~8B 모델 두 개(kanana-1.5-8b, A.X-4.0-Light)의 서빙 처리량은 재지 않았습니다. 두 모델은 토큰 수만 비교할 수 있습니다.
+- 글자/s는 출력 tokens/s를 민원 답변의 글자/토큰 비율로 바꾼 값입니다. 실제 생성 글은 영문·기호가 섞여 비율이 다르고, RESULTS.md 8절에 관측값을 따로 적었습니다.
+- 두 모델 서버를 GPU 한 장씩 나눠 동시에 띄워 CPU를 함께 썼습니다. kanana-1.5-2.1b를 단독으로 잰 점과 비교하면 tokens/s가 분류형·RAG형은 2~5% 낮고 요약형은 비슷했습니다. 예열 조건도 달라 간섭만의 효과로 보지 않습니다.
+- 출력 길이를 고정하려고 `ignore_eos`를 썼고 답의 품질은 평가하지 않았습니다. 처리량이 높다고 더 나은 모델이라는 뜻은 아닙니다.
+- Kaggle T4 한 종류, vLLM 한 버전, fp16으로만 쟀습니다. 다른 GPU나 양자화에서는 순위가 다를 수 있습니다.
+
 ## 라이선스
 
-코드는 [MIT](LICENSE)입니다. 텍스트 자료는 각 원천의 라이선스를 따르며 저장소에는 원문을 넣지 않았습니다.
+코드는 [MIT](LICENSE)입니다. 텍스트 자료는 각 원천의 라이선스를 따르며 원문 파일은 저장소에 넣지 않았습니다.
+
+`reports/bench/raw/`의 `out_text_sample`은 모델이 생성한 글의 앞 600자까지입니다. 이 가운데 일부는 입력으로 준 KLUE MRC 지문을 그대로 옮겼습니다(40자 이상 같은 표본 50개, 가장 긴 구간 239자). 그 구간은 [KLUE](https://github.com/KLUE-benchmark/KLUE)의 저작물로 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ko)을 따르며 MIT 적용 대상이 아닙니다.
