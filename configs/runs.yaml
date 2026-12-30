@@ -12,6 +12,14 @@ main:
     raw: reports/bench/raw/kct-tp1/midm-mini.json
     log: reports/bench/logs/kct-tp1/vllm_midm-mini.log
     kernel: kct-tp1
+  kanana-8b:
+    raw: reports/bench/raw/kct-tp2/kanana-8b.json
+    log: reports/bench/logs/kct-tp2/vllm_kanana-8b.log
+    kernel: kct-tp2
+  ax4-light:
+    raw: reports/bench/raw/kct-tp2/ax4-light.json
+    log: reports/bench/logs/kct-tp2/vllm_ax4-light.log
+    kernel: kct-tp2
 
 checks:
   interference:

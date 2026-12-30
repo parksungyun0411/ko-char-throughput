@@ -1,0 +1,2 @@
+vllm 0.30.0 torch 2.13.0+cu130 transformers 5.27.1 cuda 13.0
+['kochar_compat', 'lora_filesystem_resolver', 'lora_hf_hub_resolver']

@@ -236,6 +236,7 @@ def section_cost(summary: dict) -> list[str]:
         "## 6. 출력 100만 자당 GPU 시간과 가정 비용",
         "",
         "동시성 64(가장 높은 부하)에서 잰 글자/s로 계산했다. GPU 시간 = GPU 장수 × 10⁶ / (글자/s × 3600). "
+        "T4×2 값에는 두 장 사이의 통신 비용이 들어 있다. "
         f"달러는 가정 단가 ${price['assumed_usd_per_gpu_hour']}/GPU·시간을 곱한 값이고 측정값이 아니다. "
         f"단가 출처: {price['source_url']} ({price['read_on']} 조회, {price['what'].split('.')[0]}). "
         "Kaggle 무료 T4에서 쟀으므로 실제로 낸 돈은 없다.",

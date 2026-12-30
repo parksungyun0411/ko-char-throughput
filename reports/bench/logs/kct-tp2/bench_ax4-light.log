@@ -1,0 +1,49 @@
+vLLM 준비 완료: ax4-light (skt/A.X-4.0-Light), 260초
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+ModuleNotFoundError: No module named 'wrapt'
+[ax4-light] r1 classify c=1: n=16 err=0 wall 4.3s out 14.9 tok/s ttft p95 0.14s
+[ax4-light] r1 classify c=2: n=16 err=0 wall 2.7s out 23.8 tok/s ttft p95 0.26s
+[ax4-light] r1 classify c=4: n=16 err=0 wall 1.9s out 34.2 tok/s ttft p95 0.39s
+[ax4-light] r1 classify c=8: n=24 err=0 wall 1.9s out 50.7 tok/s ttft p95 0.55s
+[ax4-light] r1 classify c=16: n=48 err=0 wall 3.3s out 59.0 tok/s ttft p95 1.00s
+[ax4-light] r1 classify c=32: n=96 err=0 wall 5.9s out 65.5 tok/s ttft p95 1.76s
+[ax4-light] r1 classify c=64: n=192 err=0 wall 10.8s out 71.3 tok/s ttft p95 3.37s
+[ax4-light] r1 rag c=1: n=4 err=0 wall 21.0s out 24.4 tok/s ttft p95 0.79s
+[ax4-light] r1 rag c=4: n=4 err=0 wall 7.9s out 64.7 tok/s ttft p95 3.03s
+[ax4-light] r1 rag c=16: n=16 err=0 wall 19.1s out 107.3 tok/s ttft p95 12.08s
+[ax4-light] r1 rag c=64: n=64 err=0 wall 62.4s out 131.3 tok/s ttft p95 47.22s
+[ax4-light] r1 summary c=1: n=4 err=0 wall 45.2s out 22.7 tok/s ttft p95 2.01s
+[ax4-light] r1 summary c=4: n=4 err=0 wall 19.2s out 53.5 tok/s ttft p95 8.11s
+[ax4-light] r1 summary c=16: n=16 err=0 wall 49.7s out 82.7 tok/s ttft p95 31.96s
+[ax4-light] r1 summary c=64: n=64 err=0 wall 172.3s out 95.4 tok/s ttft p95 126.35s
+[ax4-light] r2 classify c=1: n=16 err=0 wall 3.2s out 19.8 tok/s ttft p95 0.11s
+[ax4-light] r2 classify c=2: n=16 err=0 wall 2.6s out 24.9 tok/s ttft p95 0.24s
+[ax4-light] r2 classify c=4: n=16 err=0 wall 1.7s out 37.7 tok/s ttft p95 0.35s
+[ax4-light] r2 classify c=8: n=24 err=0 wall 1.8s out 53.1 tok/s ttft p95 0.51s
+[ax4-light] r2 classify c=16: n=48 err=0 wall 3.3s out 57.7 tok/s ttft p95 1.03s
+[ax4-light] r2 classify c=32: n=96 err=0 wall 5.6s out 68.4 tok/s ttft p95 1.73s
+[ax4-light] r2 classify c=64: n=192 err=0 wall 10.6s out 72.2 tok/s ttft p95 3.33s
+[ax4-light] r2 rag c=1: n=4 err=0 wall 23.0s out 22.2 tok/s ttft p95 0.77s
+[ax4-light] r2 rag c=4: n=4 err=0 wall 8.0s out 64.2 tok/s ttft p95 3.09s
+[ax4-light] r2 rag c=16: n=16 err=0 wall 19.0s out 107.6 tok/s ttft p95 12.06s
+[ax4-light] r2 rag c=64: n=64 err=0 wall 61.1s out 134.1 tok/s ttft p95 45.97s
+[ax4-light] r2 summary c=1: n=4 err=0 wall 45.4s out 22.7 tok/s ttft p95 2.09s
+[ax4-light] r2 summary c=4: n=4 err=0 wall 18.8s out 54.7 tok/s ttft p95 7.68s
+[ax4-light] r2 summary c=16: n=16 err=0 wall 49.8s out 82.5 tok/s ttft p95 32.02s
+[ax4-light] r2 summary c=64: n=64 err=0 wall 172.0s out 95.6 tok/s ttft p95 126.61s
+[ax4-light] r3 classify c=1: n=16 err=0 wall 3.3s out 19.5 tok/s ttft p95 0.12s
+[ax4-light] r3 classify c=2: n=16 err=0 wall 2.5s out 26.1 tok/s ttft p95 0.24s
+[ax4-light] r3 classify c=4: n=16 err=0 wall 1.7s out 37.0 tok/s ttft p95 0.35s
+[ax4-light] r3 classify c=8: n=24 err=0 wall 1.8s out 53.0 tok/s ttft p95 0.53s
+[ax4-light] r3 classify c=16: n=48 err=0 wall 3.3s out 57.8 tok/s ttft p95 1.01s
+[ax4-light] r3 classify c=32: n=96 err=0 wall 5.7s out 66.9 tok/s ttft p95 1.75s
+[ax4-light] r3 classify c=64: n=192 err=0 wall 10.5s out 73.1 tok/s ttft p95 3.36s
+[ax4-light] r3 rag c=1: n=4 err=0 wall 23.2s out 22.1 tok/s ttft p95 0.79s
+[ax4-light] r3 rag c=4: n=4 err=0 wall 8.0s out 64.3 tok/s ttft p95 3.07s
+[ax4-light] r3 rag c=16: n=16 err=0 wall 19.6s out 104.3 tok/s ttft p95 12.62s
+[ax4-light] r3 rag c=64: n=64 err=0 wall 61.1s out 134.2 tok/s ttft p95 46.40s
+[ax4-light] r3 summary c=1: n=4 err=0 wall 45.6s out 22.6 tok/s ttft p95 2.16s
+[ax4-light] r3 summary c=4: n=4 err=0 wall 19.3s out 53.4 tok/s ttft p95 8.09s
+[ax4-light] r3 summary c=16: n=16 err=0 wall 50.5s out 81.5 tok/s ttft p95 32.60s
+[ax4-light] r3 summary c=64: n=64 err=0 wall 172.5s out 95.3 tok/s ttft p95 126.82s
+저장: /kaggle/working/out/raw/ax4-light.json (45점, 건너뜀 0)

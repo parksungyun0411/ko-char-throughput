@@ -1,0 +1,49 @@
+vLLM 준비 완료: kanana-8b (kakaocorp/kanana-1.5-8b-instruct-2505), 301초
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+ModuleNotFoundError: No module named 'wrapt'
+[kanana-8b] r1 classify c=1: n=16 err=0 wall 4.9s out 19.6 tok/s ttft p95 0.13s
+[kanana-8b] r1 classify c=2: n=16 err=0 wall 3.6s out 26.8 tok/s ttft p95 0.29s
+[kanana-8b] r1 classify c=4: n=16 err=0 wall 2.4s out 39.6 tok/s ttft p95 0.42s
+[kanana-8b] r1 classify c=8: n=24 err=0 wall 3.0s out 47.7 tok/s ttft p95 0.81s
+[kanana-8b] r1 classify c=16: n=48 err=0 wall 5.0s out 57.2 tok/s ttft p95 1.50s
+[kanana-8b] r1 classify c=32: n=96 err=0 wall 9.3s out 61.9 tok/s ttft p95 2.85s
+[kanana-8b] r1 classify c=64: n=192 err=0 wall 17.9s out 64.2 tok/s ttft p95 5.62s
+[kanana-8b] r1 rag c=1: n=4 err=0 wall 34.0s out 21.3 tok/s ttft p95 1.45s
+[kanana-8b] r1 rag c=4: n=4 err=0 wall 15.2s out 47.7 tok/s ttft p95 5.92s
+[kanana-8b] r1 rag c=16: n=16 err=0 wall 40.1s out 72.2 tok/s ttft p95 23.34s
+[kanana-8b] r1 rag c=64: n=64 err=0 wall 151.6s out 76.4 tok/s ttft p95 121.63s
+[kanana-8b] r1 summary c=1: n=4 err=0 wall 79.0s out 18.4 tok/s ttft p95 4.19s
+[kanana-8b] r1 summary c=4: n=4 err=0 wall 40.2s out 36.1 tok/s ttft p95 16.69s
+[kanana-8b] r1 summary c=16: n=16 err=0 wall 119.1s out 48.7 tok/s ttft p95 68.11s
+[kanana-8b] r1 summary c=64: n=64 err=0 wall 488.8s out 47.5 tok/s ttft p95 427.72s
+[kanana-8b] r2 classify c=1: n=16 err=0 wall 5.2s out 18.3 tok/s ttft p95 0.14s
+[kanana-8b] r2 classify c=2: n=16 err=0 wall 3.7s out 26.0 tok/s ttft p95 0.29s
+[kanana-8b] r2 classify c=4: n=16 err=0 wall 2.5s out 38.6 tok/s ttft p95 0.46s
+[kanana-8b] r2 classify c=8: n=24 err=0 wall 3.0s out 48.4 tok/s ttft p95 0.87s
+[kanana-8b] r2 classify c=16: n=48 err=0 wall 5.1s out 56.4 tok/s ttft p95 1.47s
+[kanana-8b] r2 classify c=32: n=96 err=0 wall 9.2s out 62.5 tok/s ttft p95 2.85s
+[kanana-8b] r2 classify c=64: n=192 err=0 wall 17.5s out 65.7 tok/s ttft p95 5.49s
+[kanana-8b] r2 rag c=1: n=4 err=0 wall 34.0s out 21.3 tok/s ttft p95 1.49s
+[kanana-8b] r2 rag c=4: n=4 err=0 wall 14.8s out 49.0 tok/s ttft p95 5.65s
+[kanana-8b] r2 rag c=16: n=16 err=0 wall 39.7s out 72.9 tok/s ttft p95 23.09s
+[kanana-8b] r2 rag c=64: n=64 err=0 wall 151.7s out 76.4 tok/s ttft p95 122.60s
+[kanana-8b] r2 summary c=1: n=4 err=0 wall 78.7s out 18.4 tok/s ttft p95 4.18s
+[kanana-8b] r2 summary c=4: n=4 err=0 wall 40.1s out 36.2 tok/s ttft p95 16.60s
+[kanana-8b] r2 summary c=16: n=16 err=0 wall 118.9s out 48.9 tok/s ttft p95 67.76s
+[kanana-8b] r2 summary c=64: n=64 err=0 wall 489.2s out 47.5 tok/s ttft p95 428.64s
+[kanana-8b] r3 classify c=1: n=16 err=0 wall 5.3s out 18.1 tok/s ttft p95 0.14s
+[kanana-8b] r3 classify c=2: n=16 err=0 wall 3.7s out 26.1 tok/s ttft p95 0.29s
+[kanana-8b] r3 classify c=4: n=16 err=0 wall 2.6s out 37.6 tok/s ttft p95 0.47s
+[kanana-8b] r3 classify c=8: n=24 err=0 wall 3.1s out 47.2 tok/s ttft p95 0.84s
+[kanana-8b] r3 classify c=16: n=48 err=0 wall 5.1s out 56.9 tok/s ttft p95 1.51s
+[kanana-8b] r3 classify c=32: n=96 err=0 wall 9.3s out 61.9 tok/s ttft p95 2.84s
+[kanana-8b] r3 classify c=64: n=192 err=0 wall 17.2s out 67.1 tok/s ttft p95 5.49s
+[kanana-8b] r3 rag c=1: n=4 err=0 wall 34.6s out 20.9 tok/s ttft p95 1.53s
+[kanana-8b] r3 rag c=4: n=4 err=0 wall 15.4s out 47.0 tok/s ttft p95 6.04s
+[kanana-8b] r3 rag c=16: n=16 err=0 wall 40.9s out 70.8 tok/s ttft p95 24.07s
+[kanana-8b] r3 rag c=64: n=64 err=0 wall 152.1s out 76.2 tok/s ttft p95 121.96s
+[kanana-8b] r3 summary c=1: n=4 err=0 wall 78.6s out 18.5 tok/s ttft p95 4.36s
+[kanana-8b] r3 summary c=4: n=4 err=0 wall 40.1s out 36.2 tok/s ttft p95 16.66s
+[kanana-8b] r3 summary c=16: n=16 err=0 wall 117.9s out 49.2 tok/s ttft p95 67.12s
+[kanana-8b] r3 summary c=64: n=64 err=0 wall 489.4s out 47.5 tok/s ttft p95 427.92s
+저장: /kaggle/working/out/raw/kanana-8b.json (45점, 건너뜀 0)
