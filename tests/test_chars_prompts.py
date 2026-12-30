@@ -17,11 +17,6 @@ def test_char_stats():
     assert st == {"chars": 8, "nonspace": 6, "hangul": 3}
 
 
-def test_truncate():
-    assert chars.truncate_chars("가나다 라", 4) == "가나다"
-    assert chars.truncate_chars("가나다라", 10) == "가나다라"
-
-
 def test_fill_exact_length():
     out = prompts.fill("머리\n", ["가" * 50, "나" * 50], "\n꼬리", 60)
     assert chars.count_chars(out) == 60

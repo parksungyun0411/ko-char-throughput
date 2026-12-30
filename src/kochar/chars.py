@@ -33,9 +33,3 @@ def char_stats(text: str) -> dict:
         "nonspace": sum(1 for c in t if not c.isspace()),
         "hangul": sum(1 for c in t if is_hangul_syllable(c)),
     }
-
-
-def truncate_chars(text: str, n: int) -> str:
-    """NFC 기준 앞에서 n글자. 끝의 공백은 지운다(그래서 n보다 짧을 수 있다)."""
-    t = unicodedata.normalize("NFC", text)
-    return t[:n].rstrip()
