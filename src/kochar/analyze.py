@@ -8,6 +8,7 @@ configs/runs.yaml에 적힌 원자료만 읽는다(점검 커널 결과는 넣�
 
 from __future__ import annotations
 
+import itertools
 import json
 import re
 import statistics
@@ -21,12 +22,15 @@ METRICS = [
     "output_tok_per_s",
     "chars_per_s",
     "chars_per_s_observed",
+    "hangul_per_s_observed",
     "req_per_s",
     "ttft_p50_s",
     "ttft_p95_s",
     "e2e_p95_s",
     "tpot_p50_s",
 ]
+# 모델 쌍의 배율을 내는 처리량. chars_per_s만 환산값이고 나머지는 잰 값이다
+RATES = ["output_tok_per_s", "chars_per_s", "chars_per_s_observed", "hangul_per_s_observed"]
 
 
 def spread(values: list[float]) -> dict:
@@ -42,12 +46,16 @@ def spread(values: list[float]) -> dict:
 
 
 def point_metrics(summary: dict, out_ratio: float) -> dict:
-    """한 측정점 요약에 글자/s를 더한다. out_ratio는 그 모델의 출력 기준 1,000자당 토큰."""
+    """한 측정점 요약에 글자/s를 더한다. out_ratio는 그 모델의 출력 기준 1,000자당 토큰.
+
+    chars_per_s는 tokens/s를 out_ratio로 환산한 값, *_observed는 실제 생성 글자 수로 낸 값이다.
+    """
     if not summary.get("ok"):
         return {k: None for k in METRICS}
     m = {k: summary.get(k) for k in METRICS if k in summary}
     m["chars_per_s"] = summary["output_tok_per_s"] * 1000 / out_ratio
-    m["chars_per_s_observed"] = summary["output_chars_per_s_observed"]
+    m["chars_per_s_observed"] = summary["output_chars"] / summary["wall_s"]
+    m["hangul_per_s_observed"] = summary["output_hangul"] / summary["wall_s"]
     return m
 
 
@@ -90,6 +98,8 @@ def aggregate_model(raw: dict, out_ratio: float) -> dict:
             if chars
             else None,
             "ttft_p95_by_repeat": [m["ttft_p95_s"] for m in per_rep],
+            # 요청이 20건보다 적으면 최근접 순위 p95는 그 반복의 최댓값이다
+            "ttft_p95_is_max": bool(ok) and all(s["ttft_p95_s"] == s["ttft_max_s"] for s in ok),
         }
         for k in METRICS:
             entry[k] = spread([m.get(k) for m in per_rep])
@@ -132,6 +142,27 @@ def rank_flips(rows: dict[str, dict]) -> list[dict]:
                     }
                 )
     return flips
+
+
+def pair_ratios(points: dict[str, dict]) -> list[dict]:
+    """같은 측정점의 모델 쌍마다 처리량 중앙값의 배율 (a / b). a는 환산 글자/s가 높은 쪽.
+
+    points: 모델 → aggregate_model의 한 칸. 관측 글자/s의 반복 범위가 겹치면 표시한다.
+    """
+    order = sorted(points, key=lambda k: -points[k]["chars_per_s"]["median"])
+    out = []
+    for a, b in itertools.combinations(order, 2):
+        pa, pb = points[a], points[b]
+        oa, ob = pa["chars_per_s_observed"], pb["chars_per_s_observed"]
+        out.append(
+            {
+                "a": a,
+                "b": b,
+                "ratio": {r: pa[r]["median"] / pb[r]["median"] for r in RATES},
+                "observed_ranges_overlap": oa["min"] <= ob["max"] and ob["min"] <= oa["max"],
+            }
+        )
+    return out
 
 
 def interference(cfg: dict) -> dict:
@@ -226,10 +257,11 @@ def analyze() -> dict:
         group = {k: e for k, e in result["models"].items() if e["tp"] == tp}
         for prof in pcfg["profiles"]:
             for c in pcfg["profiles"][prof]["concurrency"]:
-                rows = {}
+                rows, points = {}, {}
                 for k, e in group.items():
                     pt = e["profiles"].get(prof, {}).get(str(c))
                     if pt and pt["output_tok_per_s"]["median"]:
+                        points[k] = pt
                         rows[k] = {
                             "tok": pt["output_tok_per_s"]["median"],
                             "chars": pt["chars_per_s"]["median"],
@@ -243,7 +275,11 @@ def analyze() -> dict:
                     flips[f"tp{tp}/{prof}/c{c}"] = {
                         "by_tokens": sorted(rows, key=lambda k: -rows[k]["tok"]),
                         "by_chars": sorted(rows, key=lambda k: -rows[k]["chars"]),
+                        "by_chars_observed": sorted(
+                            points, key=lambda k: -points[k]["chars_per_s_observed"]["median"]
+                        ),
                         "flips": rank_flips(rows),
+                        "pairs": pair_ratios(points),
                     }
     result["rankings"] = flips
     result["checks"] = {}

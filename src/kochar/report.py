@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 
+from kochar.analyze import RATES
 from kochar.config import ROOT, models, profiles
 
 OUT = ROOT / "reports" / "RESULTS.md"
@@ -140,16 +141,35 @@ def section_throughput(summary: dict) -> list[str]:
         return lines + ["GPU 측정 전이다."]
     pc = profiles()["profiles"]
     lines.append(
-        "값은 반복 3회의 중앙값 (최소~최대). 글자/s는 출력 tokens/s를 각 모델의 민원 답변 비율로 바꾼 값이다. "
-        "TTFT·E2E는 초."
+        "값은 반복 3회의 중앙값 (최소~최대). 환산 글자/s는 출력 tokens/s를 각 모델의 민원 답변 글자/토큰 비율로 "
+        "바꾼 값이고, 관측 글자/s는 실제로 생성된 글자 수를 벽시계 시간으로 나눈 값이다(8절). TTFT·E2E는 초."
+    )
+    p95_max = []
+    for prof in pc:
+        cs = {
+            int(c)
+            for e in summary["models"].values()
+            for c, pt in e["profiles"].get(prof, {}).items()
+            if pt["ttft_p95_is_max"]
+        }
+        if cs:
+            p95_max.append(f"{PROFILE_NAMES[prof]} 동시성 {'·'.join(map(str, sorted(cs)))}")
+    counts = ", ".join(
+        f"{PROFILE_NAMES[p]} max({'' if c['requests_per_client'] == 1 else c['requests_per_client']}c, "
+        f"{c['min_requests']})건"
+        for p, c in pc.items()
+    )
+    lines.append(
+        f"동시성 c에서 반복 한 번의 요청 수는 {counts}이다. p95는 최근접 순위로 구하므로 요청이 20건보다 적은 "
+        f"점({', '.join(p95_max)})의 p95는 그 반복에서 나온 최댓값이다."
     )
     for prof, cfg in pc.items():
         lines += [
             "",
             f"### {PROFILE_NAMES[prof]} (입력 {cfg['input_chars']:,}자 / 출력 {cfg['output_chars']}자)",
             "",
-            "| 모델 | 구성 | 동시성 | 출력 tokens/s | 출력 글자/s | TTFT p50 | TTFT p95 | E2E p95 |",
-            "|---|---|---:|---:|---:|---:|---:|---:|",
+            "| 모델 | 구성 | 동시성 | 출력 tokens/s | 환산 글자/s | 관측 글자/s | TTFT p50 | TTFT p95 | E2E p95 |",
+            "|---|---|---:|---:|---:|---:|---:|---:|---:|",
         ]
         for key, e in summary["models"].items():
             for c in cfg["concurrency"]:
@@ -159,6 +179,7 @@ def section_throughput(summary: dict) -> list[str]:
                 lines.append(
                     f"| {NAMES.get(key, key)} | T4×{e['tp']} | {c} | "
                     f"{fmt_spread(pt['output_tok_per_s'])} | {fmt_spread(pt['chars_per_s'])} | "
+                    f"{fmt_spread(pt['chars_per_s_observed'])} | "
                     f"{fmt_spread(pt['ttft_p50_s'], 2)} | {fmt_spread(pt['ttft_p95_s'], 2)} | "
                     f"{fmt_spread(pt['e2e_p95_s'], 1)} |"
                 )
@@ -168,12 +189,13 @@ def section_throughput(summary: dict) -> list[str]:
 def section_rankings(summary: dict) -> list[str]:
     lines = [
         "",
-        "## 4. tokens/s 순위와 글자/s 순위",
+        "## 4. tokens/s 순위와 환산 글자/s 순위",
         "",
-        "같은 구성(GPU 장수) 안에서만 비교한다. 뒤집힌 쌍은 tokens/s로는 앞서는데 글자/s로는 뒤지는 모델 쌍이다. "
+        "같은 구성(GPU 장수) 안에서만 비교한다. 이 절의 글자/s는 모두 민원 답변 비율로 환산한 값이고, 실제 생성 글자로 "
+        "센 배율은 8절에 있다. 뒤집힌 쌍은 tokens/s로는 앞서는데 글자/s로는 뒤지는 모델 쌍이다. "
         "글자/s 차이가 10% 미만이거나 반복 3회의 범위가 겹치면 '차이 작음'으로 적었다.",
         "",
-        "| 구성 | 프로파일 | 동시성 | tokens/s 순위 | 글자/s 순위 | 뒤집힌 쌍 (tokens/s 배수 → 글자/s 배수) |",
+        "| 구성 | 프로파일 | 동시성 | tokens/s 순위 | 환산 글자/s 순위 | 뒤집힌 쌍 (tokens/s 배수 → 환산 글자/s 배수) |",
         "|---|---|---:|---|---|---|",
     ]
     for key, r in summary["rankings"].items():
@@ -206,7 +228,10 @@ def section_capacity(summary: dict) -> list[str]:
         "",
         "측정한 동시성 중 반복 3회 모두 p95 TTFT가 기준보다 작은 가장 큰 값이다(측정점 사이는 보간하지 않음). "
         "괄호는 GPU 한 장당 값이다. 0은 동시성 1에서도 기준을 넘었다는 뜻이다. "
-        "생각 시간 없이 계속 요청하는 클라이언트 기준이라 실제 사용자 수보다 보수적이다.",
+        "부하를 거는 방식이 프로파일마다 다르다. 분류형은 클라이언트 c개가 생각 시간 없이 이어서 요청한 경우라 "
+        "실제 사용자 수로 읽으면 보수적인 값이다. RAG형·요약형의 동시성 4 이상은 c개 요청이 한꺼번에 "
+        "도착한 경우이고, 그 뒤로도 요청이 계속 들어오는 부하는 재지 않았다. "
+        "RAG형·요약형의 동시성 1은 요청 4건을 차례로 하나씩 보냈다.",
         "",
         "| 모델 | 구성 | "
         + " | ".join(f"{PROFILE_NAMES[p]} < {sla:g}초" for p in pc for sla in slas)
@@ -235,7 +260,8 @@ def section_cost(summary: dict) -> list[str]:
         "",
         "## 6. 출력 100만 자당 GPU 시간과 가정 비용",
         "",
-        "동시성 64(가장 높은 부하)에서 잰 글자/s로 계산했다. GPU 시간 = GPU 장수 × 10⁶ / (글자/s × 3600). "
+        "동시성 64(가장 높은 부하)의 환산 글자/s로 계산했다. 관측 글자/s로 계산한 값이 아니므로 3절의 두 글자/s가 다른 "
+        "모델은 이 값도 그만큼 달라진다. GPU 시간 = GPU 장수 × 10⁶ / (환산 글자/s × 3600). "
         "T4×2 값에는 두 장 사이의 통신 비용이 들어 있다. "
         f"달러는 가정 단가 ${price['assumed_usd_per_gpu_hour']}/GPU·시간을 곱한 값이고 측정값이 아니다. "
         f"단가 출처: {price['source_url']} ({price['read_on']} 조회, {price['what'].split('.')[0]}). "
@@ -283,7 +309,7 @@ def section_observed(summary: dict) -> list[str]:
     pc = profiles()["profiles"]
     lines = [
         "",
-        "## 8. 실제 생성 텍스트의 글자/토큰 (참고)",
+        "## 8. 실제 생성 텍스트로 센 글자 (참고)",
         "",
         "출력 길이를 `ignore_eos`로 고정했으므로 모델이 답을 끝낸 뒤 이어 쓴 부분까지 들어간다. "
         "그래서 주 지표(기준 환산)가 아니라 참고값이다. 한글 비율은 생성 글자 중 완성형 한글 음절의 비율이다.",
@@ -309,6 +335,40 @@ def section_observed(summary: dict) -> list[str]:
             + " | ".join(cells)
             + " |"
         )
+    lines += [
+        "",
+        "아래는 같은 구성·측정점에서 두 모델의 처리량 중앙값을 나눈 배율이다(앞 모델 / 뒤 모델, 앞은 환산 글자/s가 "
+        "높은 쪽). 관측 글자는 생성된 글자 전부, 관측 한글은 완성형 한글 음절만 센 것이다. "
+        "분류형은 출력이 4~7토큰으로 짧아 표에서 뺐고, 값은 summary.json의 `rankings`에 있다.",
+        "",
+        "| 구성 | 프로파일 | 동시성 | 모델 쌍 | tokens/s | 환산 글자/s | 관측 글자/s | 관측 한글/s |",
+        "|---|---|---:|---|---:|---:|---:|---:|",
+    ]
+    moved = []
+    for key, r in summary["rankings"].items():
+        tp, prof, c = key.split("/")
+        if r["by_chars"] != r["by_chars_observed"]:
+            order = " > ".join(NAMES.get(k, k) for k in r["by_chars_observed"])
+            moved.append(f"T4×{tp[2:]} {PROFILE_NAMES[prof]} 동시성 {c[1:]}({order})")
+        if prof == "classify":
+            continue
+        for p in r["pairs"]:
+            tok, chars, obs, hangul = (f"{p['ratio'][k]:.2f}배" for k in RATES)
+            note = " (범위 겹침)" if p["observed_ranges_overlap"] else ""
+            lines.append(
+                f"| T4×{tp[2:]} | {PROFILE_NAMES[prof]} | {c[1:]} | "
+                f"{NAMES.get(p['a'], p['a'])} / {NAMES.get(p['b'], p['b'])} | "
+                f"{tok} | {chars} | {obs}{note} | {hangul} |"
+            )
+    lines += [
+        "",
+        "'범위 겹침'은 두 모델의 관측 글자/s가 반복 3회의 최소~최대에서 겹친다는 뜻이다. "
+        + (
+            f"관측 글자/s로 매긴 순위가 4절의 환산 순위와 다른 점은 {', '.join(moved)}이다."
+            if moved
+            else "관측 글자/s로 매긴 순위는 모든 점에서 4절의 환산 순위와 같다."
+        ),
+    ]
     return lines
 
 
